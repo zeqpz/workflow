@@ -14,12 +14,22 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 - [ ] Relative paths only (`base: "./"`; `<img>` in rules/paytable too).
 - [ ] Build size: aim 10-20 MB, worry above ~30-50 MB. No duplicate asset loads (check the network tab).
 - [ ] The loading screen waits only for the first screen (not every animation clip), its bar moves by bytes and never parks at 99%, and it cannot hang (a cap). Test a COLD load on a throttled 20 Mbps link: ~10 s is fine, 22 s with the bar stuck was flagged "bugged".
+- [ ] The loading screen carries NO copyright line ("© 2026 Studio · All rights reserved") and NO Engine disclaimer ("Malfunction voids all wins..."). Engine's review of 2026-12-03: "it is enough to have it in the Game Info". Studio wordmark and loading bar only; the disclaimer stays in the rules/Game Info. The whole studio family shared that loader, so fix every game, not just the one flagged.
 - [ ] The intro/feature screen: "Click to play" sits under the feature boxes at every size (it was pinned to the bottom and covered the third box in Engine's launcher, ~800x880); the column shrinks to fit rather than overlapping or scrolling.
 
 ## Layout (reviewers test every one)
 - [ ] Desktop, mobile portrait, mobile landscape, Popout S, Popout L - no clipping, no forced rotation, safe areas (mobile Chrome bottom bar).
 - [ ] Huge balance strings fit Popout-Small.
-- [ ] Use Stake Dev Tool's multi-resolution view or a 7-iframe harness.
+- [ ] Use Stake Dev Tool's multi-resolution view, a 7-iframe harness, or `tools/popout_probe.js` (headless, measures what is cut off).
+- [ ] Popouts are a DESKTOP page with a small iframe, not a phone. Test them in a plain desktop viewport (headless Chromium, `isMobile: false`). The Claude browser pane's `resize_window` below 768 px wide emulates a phone (mobile UA + touch), so the game takes its phone tier and the shots don't show what the reviewer sees. Last check: the launcher's own Screen menu on the published build (see `stake-engine-publish`).
+- [ ] Popout S (400x225), the bonus-buy panel (rejected 2026-12-03: "the Play buttons ... are cut off on the right side, and the cost text ... is partly hidden behind the Balance and Bet bar"):
+  - A panel laid out at window width and then scaled to fit the height ends up half the window wide, with ~107 px cards, too narrow for price + button.
+  - Fix: when the height is what limits it, lay the panel out WIDER, then scale. Binary-search the width where the height and width limits meet (Shark Drift: 380 -> 669 px, scale .53 -> .556, cards 206 px).
+  - Give the card picture a FIXED height there: an aspect-ratio picture grows with the card and the panel never gets shorter.
+  - Let a card stack its button under the price when they can't share a row.
+  - Check at the first bet, at the TOP bet in a long-figure currency (CNY: `CN¥400,000.00`), and with a card armed (CONFIRM). Leave a visible gap above the bar.
+- [ ] Popout S, the intro/feature cards: cards sized by an aspect ratio came out ~74 px wide. The words were cut off mid-line, and the icon and a two-line title were cut off at the top. In a landscape window <= 320 px tall, drop the aspect ratio: the cards share the row and fill the height between the title and "Click to play". Use a small icon (~30% of the card's height), a 10.5 px title and short words at >= 10 px (Shark Drift: 115x130 px cards). Every card keeps its picture, title and words at every size; never hide the words to make room.
+- [ ] Popout S, the rules/Game Info panel: its close button must not sit over the text. It floated over the paytable in Shark Drift v2's launcher at 400x225 (seen 2026-12-03, not yet flagged by a reviewer).
 
 ## Round / RGS (see the stake-rgs-integration skill)
 - [ ] Bet ladder/min/max/default from RGS; mode maxBet respected; buy/ante cost valid.

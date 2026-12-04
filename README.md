@@ -13,7 +13,7 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 | `agents/` | 7 specialist subagents that preload those skills and share the same safety rules |
 | `agenthub/` | Local MCP task hub, so any number of Claude Code sessions can queue work for the agents |
 | `research/` | The sourced research the skills are built from: the web report, Discord digests (summaries only, no raw message dumps) and our own review rounds with numbers |
-| `tools/` | `qa_shots.py`: photograph an animation mid-flight in headless Chrome (the browser pane freezes them); `memprobe/`: measure a game the way an iPhone sees it (WebKit memory model, frame times, throttled cold loads, real-WebKit rounds); `engine_upload/github_upload_tab.js`: upload a pushed commit from the logged-in dashboard tab; `stake_upload.py`: upload from disk. See [tools/README.md](tools/README.md) |
+| `tools/` | `qa_shots.py`: photograph an animation mid-flight in headless Chrome (the browser pane freezes them); `memprobe/`: measure a game the way an iPhone sees it (WebKit memory model, frame times, throttled cold loads, real-WebKit rounds); `popout_probe.js`: Engine's window sizes (Popout S/L, desktop, phone) headless, with what is cut off; `engine_upload/github_upload_tab.js`: upload a pushed commit from the logged-in dashboard tab; `stake_upload.py`: upload from disk. See [tools/README.md](tools/README.md) |
 
 **Skills**
 - `slot-frontend-performance`: Pixi v8 settings, batching, masks and filters, upload/GC hitches, DOM/CSS compositor traps, phone lag, a fast loading screen, the measurement workflow
@@ -59,4 +59,4 @@ Summary of how it works and why it's safe:
 - Each task runs through `claude -p --agent <name>` in Claude Code's `auto` permission mode.
 
 ## Freshness
-The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.
+The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23; the loading-screen, Popout S and Route C publishing notes on 2026-12-03. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.

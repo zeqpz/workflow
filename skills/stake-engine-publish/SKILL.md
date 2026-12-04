@@ -11,6 +11,8 @@ Engine has no API key: it trusts only the logged-in browser session. So everythi
 
 ## Before you start
 - The commit is pushed and the working tree is clean (`git rev-parse HEAD origin/main` equal, `git status --short` empty). The tab reads GitHub, not your disk.
+- Route A needs a PUBLIC repo: the tab fetches raw GitHub without a login. A private game repo (Shark Drift's) goes by Route B or C.
+- Is there anything new at all? Before "publish the new math/front", compare your local MD5s with the scratch etags in the tab and return only `sameAsLocal` booleans. On 2026-12-03, "publish the new math" turned out to be nothing: all 9 math files equalled the published v1, so there was nothing to publish. Say so rather than republishing.
 - The tab must be signed in. A browser pane that has never opened the studio lands on "Sign in to Engine": stop and ask the owner to sign in there. Never sign in, tick the terms boxes or run the OAuth flow yourself.
 - Don't guess the slug: `/teams/<team>/games` lists every game as a link `/teams/<team>/games/<slug>` (High Peaks is `high-peaks`, not the repo's name). A game repo's copy of the script may still carry a placeholder slug, and may live at `tools/engine/` instead of `tools/engine_upload/`.
 - Test pages (`*_test.html`) are not part of the game: check `CFG.skip` covers every one the repo has.
@@ -35,7 +37,9 @@ Engine has no API key: it trusts only the logged-in browser session. So everythi
 7. `GET /api/teams/<team>/games/<slug>/versions` lists newest first. `approved: []` = not live in any jurisdiction yet: players still get the last approved version until the reviewer passes it.
 
 ## API facts
-- `POST /api/file/upload {team, game, path, size}`: ONE file per call. `path` keeps `front/` or `math/`; the real byte size is required. Returns `{url}` for a presigned S3 PUT (single-shot up to 100 MB). Never call `/api/file/complete`.
+- `POST /api/file/upload {team, game, path, size}`: ONE file per call. `path` keeps `front/` or `math/`; the real byte size is required. Returns `{url}` for a presigned S3 PUT. One PUT took a 161 MB math book (Shark Drift, 2026-12-02): Engine has no 100 MB limit, only GitHub does. Never call `/api/file/complete`.
+- The dashboard's **Import files** button is a FOLDER import: "Its contents replace what is on the server". Never use it to send a few files: it would drop everything you didn't pick.
+- The **Publish** button opens "Publish new version: Math and front end publish separately". Tick only the part you uploaded. A toast reports "Publish complete: vN published".
 - Remote bundle files are the git blobs (LF). Uploads from a Windows working tree are CRLF and MD5-differ.
 - A new version can 404 an asset on its first request (cold edge), and the bare `<cdn>/<slug>/v<N>/` URL can 403 for new versions. Neither is a failed publish: launch it from the dashboard's Play Game.
 ## Route B: math books too big for GitHub, or work not pushed yet (`tools/stake_upload.py`)
@@ -48,6 +52,19 @@ The tab can't reach localhost (the pane blocks it), so the bytes leave from Pyth
 
 Mint fresh URLs per session: the STS credentials expire well before the advertised 6 h.
 
+## Route C: a few files from disk, and the presigned URL never leaves the tab
+Claude in Chrome's JS tool will not return a presigned URL: the result reads `[BLOCKED: Cookie/query string data]`. It also hides a hex etag as `[BLOCKED: Base64 encoded data]`. Do NOT repackage the URL's parts to get them past that filter: the auto-mode classifier refused it as undermining oversight (2026-12-03). For a handful of files (each call under 10 MB), let the tab upload the bytes itself:
+1. Make the LF copy (`git show HEAD:frontend/index.html > <dir>/index.html`) inside a folder the session may read. The file tool refuses the temp scratchpad, so use a folder in the working directory and delete it afterwards. Note its SHA-256, MD5 and size.
+2. In the tab, append your own `<input type="file" id="up">` (fixed position, with an aria-label). Find it, then fill it with the `file_upload` tool. Never click a file input: that opens a native picker you can't see.
+3. In ONE JS call:
+   - check the file's SHA-256 (`crypto.subtle`) and size against yours;
+   - mint the URL with `POST /api/file/upload`;
+   - `fetch(url, {method: "PUT", body: blob})`;
+   - re-list the scratch folder.
+   Return only the PUT status, the size and a boolean `etag === localMd5`, never the URL or the etag.
+4. Remove the input, then publish (the Publish dialog or `POST /api/file/publish/front`).
+Shark Drift front v2 (one 860 KB `index.html`, private repo) went up this way: PUT 200, etag equal to the local MD5, v2 published.
+
 ## Checking a whole bundle in one shot
 The SHA-256 of the sorted `key md5` lines of the committed files (MD5 of the git blobs) must equal the SHA-256 of the sorted `key etag` lines from the scratch listing in the tab. Any difference means remote-only or changed files. Orleans was 775/775 equal, plus one unused `seal.webp` left in the bundle: delete it as in step 5 of Route A.
 
@@ -55,16 +72,20 @@ The SHA-256 of the sorted `key md5` lines of the committed files (MD5 of the git
 - In a narrow browser pane, Play Game is hidden by the layout. Navigate to the launcher directly: `.../files?launch=true&team=<team>&game=<slug>&currency=USD&language=en&deviceType=desktop|mobile&balance=1000000000&social=false&math=<M>&front=<N>&checklist=false&replay=false&amount=1000000`.
 - Read the iframe's src (`/<slug>/v<N>/`) to confirm which front version it serves.
 - Engine's own splash shows for ~20 s first.
+- The launcher's bottom bar has **Screen**: Desktop 1200x675, Laptop 1024x576, Popout S 400x225, Popout L 800x450, and Mobile L/M/S. The game's iframe takes exactly that size (Popout S = a 400x225 iframe on a desktop page, not a phone). Check the reviewers' sizes there on the published build.
+- The owner may be clicking in the same Chrome while you check: if the game moves on by itself (e.g. Game Info opens), that is probably them. Don't fight it.
 - Go back to the plain `/files` page before uploading again: the launch URL answers "Forbidden".
 
 ## When the tab isn't there
 If navigating to studio.engine.io is refused, the owner isn't signed in, or the tab was closed: stop and ask the owner to open the Files page signed in. Never sign in for them or work around it.
+- The Claude app's browser pane has its own cookies: it usually lands on "Sign in to Engine" even when the owner's Chrome is signed in. Signing in there (terms boxes, OAuth) is the owner's to do.
+- Claude in Chrome says "not connected" and `list_connected_browsers` returns `[]`: the extension is signed out, on another account, or reconnecting. Ask the owner to click the Claude icon in Chrome and sign in with the app's account; it came back a few minutes later (2026-12-03). Retry, don't loop.
 
 ## Lobby art (Media Editor)
 Tiles are BUILT in `/teams/<team>/games/<slug>/media/tile?media=<id>&ratio=3:4|16:9` from Media-library images:
 - **Background**: no text, BRIGHT (the editor auto-lightens dark ones; reviewers reject dark edges).
 - **Foreground "key item"**: a transparent PNG of ONE main character that fills the key focus box. A reviewer rejected a tile with two characters: "a single main character in the Key Focus Area on a bright background with no dark edges". A pre-shrunk foreground came out too small; use the waist-up cut and let it fill the box.
-- **Gradient colour**: set through the native value setter + `input`/`change` events, then Save.
+- **Gradient colour**: set through the native value setter + `input`/`change` events, then Save. The editor flags dark colours: `#0077be` was flagged, while `#00a0e0` passed (Shark Drift tile, 2026-12-02).
 - **Title** in Stake's font: 3:4 only, and the 16:9 cover carries no text.
 - Save stores ONLY the format on screen. The background is shared between formats, and re-picking it resets the foreground's position. So save the 16:9 first, then re-pick the 3:4 background, re-place the foreground, save the tile. Clicking the 16:9 tab by ref may do nothing: navigate to `ratio=16:9` directly.
 - File inputs: build a `DataTransfer` from a fetched blob, assign `input.files`, dispatch `change`. Where the page ignores synthetic events, `import()` the studio chunk that does `PUT /api/asset/<team>/<game>/media` (grep `/_app/immutable` chunks for "api/asset") and call its export with (team, game, File, tags).

@@ -45,6 +45,26 @@ python tools\qa_shots.py OUT js:fake_event.js 390x844   # run a snippet, then 7 
 
 It prints the page's uncaught errors. Look at the pictures too: a clean console has passed a visibly broken effect.
 
+## popout_probe.js - Engine's window sizes, headless, with numbers for what is cut off (Node + Playwright)
+Engine's Popout S (400x225) and Popout L (800x450) are a small iframe on a desktop page, so this uses plain desktop
+viewports. A phone emulation (including the Claude browser pane's `resize_window` below 768 px wide) puts the game in
+its phone tier instead. It runs the loading screen, the intro cards and the bonus-buy panel through eight sizes. The
+bonus panel is checked at the first bet, the top bet and with a card armed. The JSON report lists, for each:
+- what is cut off or overlapping (a card part outside its card, a card over the bar, the title or the button);
+- the panel's scale;
+- the px the words are read at.
+
+```
+set PLAYWRIGHT=C:\path\to\node_modules\playwright
+node tools\popout_probe.js OUT http://localhost:8866 popS,popL > report.json
+```
+
+- `SEL` at the top holds Shark Drift's selectors (the Screamware-derived skeleton). Sister games name their bonus cards
+  differently: check `SEL` first.
+- The currency comes from the mock's session suffix (`@CNY` by default, for long figures; `PROBE_CUR=XSC` or the
+  `popS_social` size for social mode).
+- 2-4 px of "foot overflow" on an armed card is its breathing CONFIRM key: `scrollWidth` counts transformed overflow.
+
 ## engine_upload/github_upload_tab.js - Engine uploads from a pushed commit (Route A, the normal one)
 Runs inside the logged-in `studio.engine.io/teams/<team>/games/<slug>/files` tab: reads the commit from public GitHub,
 MD5-diffs every file against the scratch listing, uploads what differs and verifies it. Set `CFG.team/game/repo/commit`
@@ -52,4 +72,6 @@ and `partsToDo`, dry-run first. Steps, stale-file deletion, publish and lobby ar
 
 ## stake_upload.py - Engine uploads from disk (Route B: unpushed work, math books too big for GitHub)
 See the `stake-engine-publish` skill. Set `STAKE_TEAM`, `STAKE_GAME`, `STAKE_FRONT`, `STAKE_MATH`. It never sees your
-login: the presigned URLs are minted in your logged-in dashboard tab.
+login: the presigned URLs are minted in your logged-in dashboard tab. Claude in Chrome won't hand a presigned URL back
+out of the tab. For a few small files, use the skill's Route C instead: the tab uploads the file itself, from a file
+input.
