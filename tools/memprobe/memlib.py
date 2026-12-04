@@ -1,4 +1,4 @@
-"""Memory / frame measurement over CDP for a Stake slot frontend (from zeqpz/fallslotsga + zeqpz/orleans) (headless Chrome, mobile emulation).
+r"""Memory / frame measurement over CDP for a Stake slot frontend (from zeqpz/fallslotsga + zeqpz/orleans) (headless Chrome, mobile emulation).
 
 iOS memory review, 2026-11-16 (research/ios_memory_2026-11-16.md). Scripts in this folder:
   scen.py   peak memory per scenario (loading, boot, base spin with pops, big win, bonus) as an "iOS model":
@@ -8,8 +8,8 @@ iOS memory review, 2026-11-16 (research/ios_memory_2026-11-16.md). Scripts in th
   lag.py    frame times per scenario with CPU throttling (+ --profile: top self-time functions)
   trace.py  one forced round traced: style/layout/paint/commit totals and which JS forced layout
   table.py  the budget table (markdown) from two scen.py results
-All need the game's mock RGS (SLOT_MOCK, default http://localhost:8755, or --base) and the game's front-end folder in SLOT_FRONTEND (picture sizes for the memory model). Chrome runs headless on a random port 9400-9800
-with a throwaway profile and only that process is closed. instr.js is injected before the page's scripts and
+All need the game's mock RGS (SLOT_MOCK, default http://localhost:8755, or --base) and the game's front-end folder in SLOT_FRONTEND (picture sizes for the memory model). Chrome runs headless on a debug port the OS picks
+(cdp.launch_chrome) with a throwaway profile and only that process is closed. instr.js is injected before the page's scripts and
 counts every canvas, WebGL texture upload, ImageBitmap and decoded AudioBuffer (WeakRefs: until a GC runs the
 counts include garbage).
     .venv\Scripts\python.exe -I tools/review/memprobe/scen.py out.json [--w 390 --h 844 --dpr 3] [--quick]
@@ -18,7 +18,7 @@ import base64, json, os, random, shutil, subprocess, sys, tempfile, time, urllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # tools/: cdp.py
-from cdp import WS, CHROME  # noqa
+from cdp import WS, CHROME, launch_chrome  # noqa
 
 HERE = Path(__file__).resolve().parent
 INSTR = (HERE / "instr.js").read_text(encoding="utf-8")
@@ -48,14 +48,11 @@ CRIOS_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/
 
 class Browser:
     def __init__(self, w=390, h=844, dpr=3, ua=IPHONE_UA, mobile=True, extra_flags=()):
-        self.port = random.randint(9400, 9800)
         self.prof = tempfile.mkdtemp(prefix="memprobe_")
-        self.proc = subprocess.Popen(
-            [CHROME, "--headless=new", f"--remote-debugging-port={self.port}", f"--user-data-dir={self.prof}",
-             f"--window-size={w},{h}", "--no-first-run", "--hide-scrollbars", "--mute-audio",
-             "--enable-precise-memory-info", "--js-flags=--expose-gc",
-             "--autoplay-policy=no-user-gesture-required", *extra_flags, "about:blank"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.proc, self.port = launch_chrome(self.prof, [   # a port the OS picks: two tools at once never share a Chrome
+            f"--window-size={w},{h}", "--no-first-run", "--hide-scrollbars", "--mute-audio",
+            "--enable-precise-memory-info", "--js-flags=--expose-gc",
+            "--autoplay-policy=no-user-gesture-required", *extra_flags, "about:blank"])
         tabs = None
         for _ in range(150):
             try:
@@ -99,6 +96,27 @@ class Browser:
                 pass
             time.sleep(step)
         return False
+
+    def touch_at(self, x, y):
+        """A real finger at (x, y) CSS px: touchStart + touchEnd (needs mobile=True, which turns touch emulation on)."""
+        self.ws.call("Input.dispatchTouchEvent", type="touchStart", touchPoints=[{"x": x, "y": y}])
+        time.sleep(.06)
+        self.ws.call("Input.dispatchTouchEvent", type="touchEnd", touchPoints=[])
+
+    def tap(self, sel):
+        """Touch the middle of `sel` the way a finger would. Returns {on, hit}: `on` is whether a finger there lands on
+        `sel` (document.elementFromPoint honours pointer-events and whatever is on top). Test phone controls with this,
+        never with element.click(): a script's click goes straight through a bar that has stopped taking touches
+        (High Peaks 2026-12: a phone tier that switched an animation off left `pointer-events: none` on the bar for
+        good, and every .click() test still passed). None if `sel` is missing or has no box."""
+        r = self.js("(() => { const e = document.querySelector(%s); if (!e) return null; const r = e.getBoundingClientRect();"
+                    " if (!r.width || !r.height) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2,"
+                    " hit = document.elementFromPoint(x, y); return { x, y, on: !!hit && (hit === e || e.contains(hit)),"
+                    " hit: hit ? (hit.id ? '#' + hit.id : hit.tagName.toLowerCase() + '.' + String(hit.className).split(' ')[0]) : 'nothing' }; })()"
+                    % json.dumps(sel))
+        if r:
+            self.touch_at(r["x"], r["y"])
+        return r
 
     def shot(self, path):
         path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)

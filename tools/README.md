@@ -20,7 +20,12 @@ python tools\memprobe\iosprobe3.py out.json --mode base --event 94  # ... throug
 python tools\memprobe\iosprobe3.py out.json --boot --extra "&mobile=0"   # the desktop path on the same build (A/B)
 python tools\memprobe\who.py                                      # who owns the canvases and WebGL textures
 python tools\memprobe\loadtime.py --mbps 20 [--desktop] [--page index_before.html] [--extra "&sheetworker=0"]
+python tools\memprobe\reqs.py http://localhost:8755 premium 52    # requests per round by folder (request storms)
+python tools\memprobe\soak.py http://localhost:8755 12 3          # which renderer allocator grows with play
 ```
+- Each tool's Chrome gets a debug port from the OS (`cdp.launch_chrome`), so several can run at once.
+- `memlib.Browser.tap(sel)` is a real touch with an `elementFromPoint` check. Use it, not `.click()`, for phone
+  controls.
 
 - `lag.py` scenario book ids (pops 844, cork 1, big win 94, bonus 8) are Tipsy Harvest's / Voodoo on Bourbon's 5x5
   books: pick your own for another game.

@@ -53,6 +53,8 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 - [ ] Fixed-precision win formatting (no float tails), 0.01 bets OK.
 - [ ] Info screen RTP/max win generated from the math config (FE drifted after math updates).
 - [ ] Rules text matches the books exactly ("guaranteed" claims, mystery odds); max-win rounds play out fully and are replay-tested by book id.
+- [ ] A forked game's phone tier actually switches on: `html.mob` on an iPhone UA. High Peaks v14 read `window.MOBILE` but nothing set it, and it crashed on Engine's iPhone 12 (2026-11-30). Budget: see `slot-ios-webkit-memory`.
+- [ ] The phone tier played by a real touch (`Input.dispatchTouchEvent`, not `.click()`): after a win screen the bar still takes a finger, every win clip the game asks for plays, and a bonus's counter doesn't fire hundreds of picture requests (High Peaks, 2026-12-01: all three nearly shipped).
 - [ ] Turbo doesn't stack/restart looping audio; skippable celebrations ("tap to continue" works); skip doesn't jump past all big-win stages.
 - [ ] Resume dismisses intros correctly and restores the round's bet.
 - [ ] Mobile: readable UI (no "UI for ants"), counters visible, board survives opening menus / tab switching / fullscreen toggles / context loss; no black bars.

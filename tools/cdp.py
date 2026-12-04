@@ -1,13 +1,35 @@
 """Minimal headless-Chrome driver over the DevTools protocol, stdlib only (review tooling).
 
-Used by tools/social_check.py and tools/review/sizes.py. Starts its own Chrome on a random port
-in 9400-9800 with a throwaway profile and kills only that process on close().
+Used by tools/social_check.py and tools/review/sizes.py. Starts its own Chrome on a debug port the OS picks
+(launch_chrome) with a throwaway profile and kills only that process on close().
 """
 import base64, json, os, random, shutil, socket, struct, subprocess, tempfile, time, urllib.request
 from pathlib import Path
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 MOCK = os.environ.get("SLOT_MOCK", "http://localhost:8755")   # the game's mock RGS (it also serves the front end)
+
+
+def launch_chrome(prof, flags, timeout=30):
+    """Start headless Chrome with profile `prof` on a debug port the OS picks; return (process, port).
+
+    --remote-debugging-port=0 lets the OS choose a free port and Chrome writes it to <prof>/DevToolsActivePort.
+    The old way (a random port in 9400-9800) let two tools started at once land on the same Chrome: the second one
+    then drove the first one's browser and both runs were garbage (seen 2026-12-01)."""
+    proc = subprocess.Popen([CHROME, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={prof}", *flags],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    f, t0 = Path(prof) / "DevToolsActivePort", time.time()
+    while time.time() - t0 < timeout:
+        try:
+            port = int(f.read_text().split()[0])
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2).read()
+            return proc, port
+        except Exception:
+            if proc.poll() is not None:
+                raise RuntimeError("Chrome exited before it opened its debug port")
+            time.sleep(.1)
+    proc.kill()
+    raise RuntimeError("Chrome did not report its debug port")
 
 
 class WS:
@@ -75,13 +97,10 @@ class WS:
 
 class Browser:
     def __init__(self, w=1200, h=675):
-        self.port = random.randint(9400, 9800)
         self.prof = tempfile.mkdtemp(prefix="review_chrome_")
-        self.proc = subprocess.Popen(
-            [CHROME, "--headless=new", f"--remote-debugging-port={self.port}", f"--user-data-dir={self.prof}",
-             f"--window-size={w},{h}", "--no-first-run", "--hide-scrollbars", "--mute-audio",
-             "--autoplay-policy=no-user-gesture-required", "about:blank"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.proc, self.port = launch_chrome(self.prof, [
+            f"--window-size={w},{h}", "--no-first-run", "--hide-scrollbars", "--mute-audio",
+            "--autoplay-policy=no-user-gesture-required", "about:blank"])
         tabs = None
         for _ in range(150):
             try:

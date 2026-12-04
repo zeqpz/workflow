@@ -40,7 +40,15 @@ Drivers in this folder (stdlib CDP via `../cdp.py`, `SLOT_MOCK` / `SLOT_FRONTEND
 - `lag.py`: throttled frame times + CPU profile;
 - `who.py`: who owns the canvases and textures;
 - `loadtime.py`: the loading screen on a throttled link;
-- `wkprobe.py`: a round in real WebKit.
+- `wkprobe.py`: a round in real WebKit;
+- `reqs.py`: requests per round by folder (found an ~820-request digit storm in one bonus);
+- `soak.py`: N rounds with Chrome's memory-infra dump every K, naming the allocator and the Blink object types that grow.
+
+`memlib.Browser.tap(sel)` touches an element like a finger and says what a finger there would hit. Use it for phone controls: `.click()` goes through a bar that has stopped taking touches.
+
+Every Chrome these tools start gets its own debug port from the OS (`cdp.launch_chrome`), so two tools can run at once. Before 2026-12-03 they picked a random port in 9400-9800, and two runs could land on the same Chrome.
+
+A worked example for a DOM/CSS game, with the touch-play and step-by-step memory drivers: `research/highpeaks_iphone_2026-12.md`, and `tools/highpeaks/qa/phone_mem.py` / `phone_play.py` in zeqpz/skiiresort.
 
 They assume the shared slot skeleton (`memlib.py: enter_game`). The per-game copies with more probes are in `tools/review/memprobe/` of fallslotsga, orleans and slotsgame:
 - `soak3.py`, `failsafe.py`;

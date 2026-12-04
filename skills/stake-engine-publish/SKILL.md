@@ -80,6 +80,7 @@ The SHA-256 of the sorted `key md5` lines of the committed files (MD5 of the git
 If navigating to studio.engine.io is refused, the owner isn't signed in, or the tab was closed: stop and ask the owner to open the Files page signed in. Never sign in for them or work around it.
 - The Claude app's browser pane has its own cookies: it usually lands on "Sign in to Engine" even when the owner's Chrome is signed in. Signing in there (terms boxes, OAuth) is the owner's to do.
 - Claude in Chrome says "not connected" and `list_connected_browsers` returns `[]`: the extension is signed out, on another account, or reconnecting. Ask the owner to click the Claude icon in Chrome and sign in with the app's account; it came back a few minutes later (2026-12-03). Retry, don't loop.
+- Check the sign-in from the tab before any step: `fetch('/api/teams/<team>/games/<slug>/versions')` answers 200 when signed in, 401 when not. The pane's sign-in can lapse overnight (signed in on 2026-12-01, signed out again on 2026-12-02), and "I'm signed in" may mean the owner's own Chrome. Ask which one. A pane with no tab answers JS calls with "No preview is open": navigate first.
 
 ## Lobby art (Media Editor)
 Tiles are BUILT in `/teams/<team>/games/<slug>/media/tile?media=<id>&ratio=3:4|16:9` from Media-library images:
@@ -90,6 +91,7 @@ Tiles are BUILT in `/teams/<team>/games/<slug>/media/tile?media=<id>&ratio=3:4|1
 - Save stores ONLY the format on screen. The background is shared between formats, and re-picking it resets the foreground's position. So save the 16:9 first, then re-pick the 3:4 background, re-place the foreground, save the tile. Clicking the 16:9 tab by ref may do nothing: navigate to `ratio=16:9` directly.
 - File inputs: build a `DataTransfer` from a fetched blob, assign `input.files`, dispatch `change`. Where the page ignores synthetic events, `import()` the studio chunk that does `PUT /api/asset/<team>/<game>/media` (grep `/_app/immutable` chunks for "api/asset") and call its export with (team, game, File, tags).
 - The Media page is lobby art only (16:9 cover, 3:4 tile). Runtime assets belong in the front bundle.
+- Promo videos (a reel per game made from the 3:4 tile, 2026-12-02): the Google Drive connector refuses uploads over ~7 MB, so videos go on a private GitHub release (`gh release create`, 2 GB per file; ours is `zeqpz/smukiez-promo-videos`). Posting them anywhere public is the owner's call.
 
 ## After publishing, report
 - The version number, how many files went up and how many were verified, and any stale files deleted.

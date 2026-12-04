@@ -17,7 +17,7 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 
 **Skills**
 - `slot-frontend-performance`: Pixi v8 settings, batching, masks and filters, upload/GC hitches, DOM/CSS compositor traps, phone lag, a fast loading screen, the measurement workflow
-- `slot-ios-webkit-memory`: why a game reloads or crashes on iPhone (every iOS browser is WebKit), the light MOBILE tier that fixes it, measuring without an iPhone
+- `slot-ios-webkit-memory`: why a game reloads or crashes on iPhone (every iOS browser is WebKit), the light MOBILE tier that fixes it, the memory budget that passes on Engine's iPhone 12, phone-tier traps, measuring without an iPhone
 - `slot-animation-pipeline`: Spine 4.2 (spine-pixi-v8), rigs, sprite sheets, GSAP, shader FX, budgets, the reviewer quality bar; rigging painted art in Blender with Rigify / Jiggle Physics / bone heat, blending a character into a layered scene, procedural smoke and flame, looking at animation mid-flight
 - `slot-frontend-stack`: TS + PixiJS v8 + Vite, web-sdk vs custom, the asset pipeline (AssetPack, KTX2/WebP, Howler, fonts), CDN/CSP constraints
 - `slot-tools-and-resources`: catalogue of official and community repos and tools, with links
@@ -59,4 +59,4 @@ Summary of how it works and why it's safe:
 - Each task runs through `claude -p --agent <name>` in Claude Code's `auto` permission mode.
 
 ## Freshness
-The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23; the loading-screen, Popout S and Route C publishing notes on 2026-12-03. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.
+The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23; the loading-screen, Popout S and Route C publishing notes on 2026-12-03; the iPhone 12 memory budget and phone-tier traps on 2026-12-01. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.

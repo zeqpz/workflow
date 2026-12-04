@@ -5,7 +5,7 @@ description: Stop an HTML5 slot game reloading or crashing on iPhone (Safari AND
 
 # iPhone / WebKit memory: why the page reloads, and the fix
 
-From three Engine rejections fixed on 2026-11-16/17 (Tipsy Harvest, Voodoo on Bourbon, Smukiez & Skelly; reviewer device iPhone 12, iOS 18.6.4). Full numbers: `research/ios_webkit_memory_2026-11.md`. Tools: `tools/memprobe/`.
+From three Engine rejections fixed on 2026-11-16/17 (Tipsy Harvest, Voodoo on Bourbon, Smukiez & Skelly; reviewer device iPhone 12, iOS 18.6.4), and High Peaks on 2026-12-01 (a DOM/CSS game forked before its parent had a phone tier). Full numbers: `research/ios_webkit_memory_2026-11.md`, `research/highpeaks_iphone_2026-12.md`. Tools: `tools/memprobe/`.
 
 ## What the symptom means
 - **Every iOS browser is WebKit** (Chrome for iOS = CriOS, Firefox = FxiOS, Edge = EdgiOS). "Check both Safari and Chrome" is one engine with two user agents and two viewports.
@@ -61,6 +61,20 @@ All tiers (no visible change):
 - **Safety net**: one `gfxCtx()` wrapper null-checks every 2D context (a refused canvas drops that effect, never throws), and `webglcontextlost` sets `GFX.low` with one `console.warn`. **Never reload the page yourself.**
 - **Resume past what was played** (bonus crash): post a marker as each free spin finishes (`/bet/event`, fire-and-forget). On reload, read `round.event` defensively, apply the earlier events silently (board, multipliers, totals, counter) and play on to end-round. The reviewer's "crashes again after reloading" was the resumed round rebuilding the same peak from spin 1.
 
+## Budget yardstick: what passes on Engine's iPhone 12
+In Falcos' `tools/falcos/qa/mem_trace.js` (Playwright Chromium, renderer + GPU OS private bytes), Power Outage, which passes, measures about **300 MB at the board, 310 with the buy panel open and 400 at the bonus peak**. Falcos measures 292 / 304 / 384, and High Peaks v15 280-290 / 300-316 / 405-414. High Peaks v14 crashed at 522 / 600 / 769. Spread is about ±10 MB per run. Aim at or under Power Outage's numbers, measured in the same harness, before you call it fixed.
+
+## Phone-tier traps (each one shipped or nearly shipped)
+- **A fork inherits the reads, not the switch.** High Peaks read `window.MOBILE` in three places, and nothing set it, so phones ran the full desktop scene at five times the budget. In the phone profile, check `html.mob` and `window.MOBILE` before you measure anything.
+- **Switching an animation off kills its `animationend`.** If code waits for `animationend` or `transitionend` to remove a class, and the phone CSS says `animation: none`, the class stays forever. A `.back { pointer-events: none }` left the whole bar dead after the first win screen. Give every end-waiter a phone path or a timeout.
+- **Test phone controls with a real finger.** Use memlib's `Browser.tap(sel)`, which does `Input.dispatchTouchEvent` plus an `elementFromPoint` check. `element.click()` goes straight through a bar that has stopped taking touches, and every scripted test still passed.
+- **On-demand clip queues that evict the "least used" clip evict the newest one.** A clip that has just arrived has `used = 0`, sorts first and is released. After 8 clips, nothing new animated (59 of 134 win clips played). Holding all clips at 60% size costs about 14 MB and always plays.
+- **Don't release the pictures a counter draws from.** If the held preloads are cleared on phones, every counting digit becomes a fresh `<img>`: about 820 requests in one bonus wherever answers aren't cacheable. Keep numerals and win lettering held. `tools/memprobe/reqs.py` counts requests per round.
+- **Invisible pictures still cost their full decoded size.** A fully transparent overlay left over from the parent game cost 5.8 MB per plate. Look for pictures that draw nothing.
+- **`perspective` on a stage is a layer.** High Peaks' 3D stage was a 48 MB layer for the whole session.
+- **Keep whole modules off phones** by writing their `<script>` tags with `document.write` only when `!MOBILE`, in `<head>`. A phone then never fetches or parses the character rig, the weather canvas or the scene FX.
+- **Streamed `<audio>` needs HTTP Range.** The local mock doesn't answer Range requests, so streamed music from it may be silent on a real iPhone. Engine's CDN must answer them.
+
 ## Measuring without an iPhone
 - **WebKit memory model** (`tools/memprobe/`): headless Chrome over CDP, iPhone emulation at DPR 3, iOS Safari or CriOS UA, `instr.js` injected before the page. Sum, every ~0.5 s:
   - live 2D canvases (w x h x 4);
@@ -73,7 +87,10 @@ All tiers (no visible change):
   Decoded audio is reported beside it. It is a lower bound (overlap layers aren't modelled), so use it for before/after, not as jetsam's number. Targets reached: boot 520 -> 134, 433 -> 68, 217 -> 88 MB.
 - **Safari's toolbar viewport**: also run a 390x664 window on a 390x844 screen (`screenHeight` in `Emulation.setDeviceMetricsOverride`), plus landscape 844x390 and 750x340.
 - **Playwright WebKit for Windows** (a real WebKit engine, in a throwaway venv): confirms layout, no crash, no reload, a clean console, and the direction of WebContent+GPU memory. Not iOS numbers.
-- **Soak**: 150 live rounds with big books forced in. Per round after a GC, canvases, layers, bitmaps and audio must be flat. JS heap and DOM nodes may settle in the first ~40 rounds (history fills up), then flat.
+- **Soak**: 150 live rounds with big books forced in. Per round after a GC, canvases, layers, bitmaps and audio must be flat. JS heap and DOM nodes may settle in the first ~40 rounds (history fills up), then flat. If the model stays flat but Chrome's own total climbs, `tools/memprobe/soak.py` names the allocator (blink_gc, partition_alloc, cc, media...) and the Blink object types that grew.
+- **Chrome's own accounting** as a second opinion: memory-infra dumps (renderer + GPU private footprint) and OS private bytes sampled every ~0.25 s, so peaks between steps are caught. Then run the calibrated harness above for the pass/fail comparison.
+- **Play it by touch** on the phone profile: spin, big win, buy panel, every mode bought and played to its end, in portrait and landscape. Count clips asked for against clips played. The game repo's `tools/highpeaks/qa/phone_play.py` (zeqpz/skiiresort) is a template.
+- **One headless-Chrome tool at a time** was the rule until `cdp.launch_chrome` (2026-12-03). Two tools on the same random port drove each other's browser. Now each Chrome gets a port picked by the OS.
 - **Failure test**: refuse 2D contexts and lose WebGL mid-round. Big win, tumble and bonus must still reach PLAY AGAIN on the same page; restore the context and atlases come back.
 - **Lag**: 4x CPU throttle, p95 frame time per scenario, long tasks at spin start (aim 0), worst frame in the big win.
 - **Desktop proof**: A/B screenshots with `Math.random` seeded and animations held at their end. The diff must be no bigger than before-vs-before.
@@ -87,7 +104,7 @@ All tiers (no visible change):
 - Whether WebKit's own ~5-7 MB per free spin (seen in a bare WebKit too) matters on long bonuses.
 
 ## Process
-1. Read the reviewer's words: launch, after a spin, during the bonus, "persists after reloading". Each points to a different peak.
+1. Read the reviewer's words: launch, after a spin, during the bonus, "persists after reloading". Each points to a different peak. Then check that the phone tier actually switches on (`html.mob`) in the profile.
 2. Model the boot and every big moment, portrait/landscape/toolbar/CriOS, before -> after, interleaved runs.
 3. Fix the biggest item, re-measure, repeat. Put the table in the commit message.
 4. Soak, failure test, Playwright WebKit, desktop A/B, `review_checks` on both tiers.
