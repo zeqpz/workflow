@@ -12,7 +12,7 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 | `skills/` | 10 Claude Code skills, each a `SKILL.md` (see the list below) |
 | `agents/` | 7 specialist subagents that preload those skills and share the same safety rules |
 | `agenthub/` | Local MCP task hub, so any number of Claude Code sessions can queue work for the agents |
-| `research/` | The sourced research the skills are built from: the web report, Discord digests (summaries only, no raw message dumps) and our own review rounds with numbers |
+| `research/` | The sourced research the skills are built from: the web report, Discord digests (summaries only, no raw message dumps), our own review rounds with numbers, and the base / tools / pipeline study ([2d_base_tools_pipeline_2026-12-04.md](research/2d_base_tools_pipeline_2026-12-04.md)) |
 | `tools/` | `qa_shots.py`: photograph an animation mid-flight in headless Chrome (the browser pane freezes them); `memprobe/`: measure a game the way an iPhone sees it (WebKit memory model, frame times, throttled cold loads, real-WebKit rounds); `popout_probe.js`: Engine's window sizes (Popout S/L, desktop, phone) headless, with what is cut off; `engine_upload/github_upload_tab.js`: upload a pushed commit from the logged-in dashboard tab; `stake_upload.py`: upload from disk. See [tools/README.md](tools/README.md) |
 
 **Skills**
@@ -35,6 +35,9 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 - `stake-math-engineer`
 - `stake-approval-reviewer` (read-only)
 - `slot-frontend-researcher` (read-only)
+
+## Pipeline every game follows
+Brainstorm -> Research -> Outline -> Rough Draft -> Basic Shapes -> Design -> Format, each stage ending in a gate with pass/fail criteria. Which agent owns each stage, the files it hands on, the folder layout, and which tools to adopt now, trial or skip are all in [research/2d_base_tools_pipeline_2026-12-04.md](research/2d_base_tools_pipeline_2026-12-04.md). It also compares the bases to build on: PixiJS v8 studio kit, web-sdk, Phaser 4, Godot, Defold, Cocos, Construct, Unity.
 
 ## Install
 ```
@@ -59,4 +62,4 @@ Summary of how it works and why it's safe:
 - Each task runs through `claude -p --agent <name>` in Claude Code's `auto` permission mode.
 
 ## Freshness
-The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23; the loading-screen, Popout S and Route C publishing notes on 2026-12-03; the iPhone 12 memory budget and phone-tier traps on 2026-12-01. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.
+The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23; the loading-screen, Popout S and Route C publishing notes on 2026-12-03; the iPhone 12 memory budget and phone-tier traps on 2026-12-01; the base/tool comparison, tool versions and prices, and Engine's CDN security policy (read from a live game's headers) on 2026-12-04. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.
