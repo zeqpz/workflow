@@ -35,7 +35,7 @@ Compiled from the engine.io Discord (2025-04 to 2026-11) and web research; detai
 | izi-math-deterministic (WASM deterministic trig) | https://www.npmjs.com/package/izi-math-deterministic | Physics that must replay identically |
 
 ## Rendering / animation / assets
-- PixiJS v8 https://pixijs.com/8.x/guides (performance-tips, render-groups, cache-as-texture, garbage-collection, particle-container); agent skills ship in `node_modules/pixi.js/skills/` (>= 8.19) https://github.com/pixijs/pixijs-skills
+- PixiJS v8 https://pixijs.com/8.x/guides (performance-tips, render-groups, cache-as-texture, garbage-collection, particle-container); the official `pixijs` agent skill ships in the npm package (one merged skill since 8.23.0) and as a Claude Code plugin https://github.com/pixijs/pixijs-skills
 - Spine runtime for Pixi v8 (official) https://esotericsoftware.com/spine-pixi - pixi-spine/spine-v8 is archived (Feb 2026).
 - GSAP (free incl. plugins) https://gsap.com ; tween.js https://github.com/tweenjs/tween.js
 - AssetPack https://pixijs.io/assetpack/ ; TexturePacker (paid); free-tex-packer; BMFont / SnowB for bitmap fonts.

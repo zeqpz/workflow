@@ -10,7 +10,7 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 ## Load and console
 - [ ] Loader: the Stake Engine loader GIF is NOT required since Oct 2025 (older threads say it is). A fast, light branded loader; menus/paytable must not visibly lazy-load (reviewers flag it).
 - [ ] Zero console errors/warnings on load, spin, bonus, replay (favicon is the classic one; end-round misuse is another).
-- [ ] No external requests at all: fonts, scripts, analytics bundled (CSP `default-src 'self'`, cannot be extended).
+- [ ] No external requests at all: fonts, scripts, analytics, KTX2/Basis transcoders bundled. Engine's CSP reaches only the game folder and its RGS hosts and cannot be extended; Google Fonts technically pass it, but reviewers flag them. (`eval`, `blob:` scripts and WASM are allowed; `blob:`/`data:` audio is not. Full header: slot-frontend-stack.)
 - [ ] Relative paths only (`base: "./"`; `<img>` in rules/paytable too).
 - [ ] Build size: aim 10-20 MB, worry above ~30-50 MB. No duplicate asset loads (check the network tab).
 - [ ] The loading screen waits only for the first screen (not every animation clip), its bar moves by bytes and never parks at 99%, and it cannot hang (a cap). Test a COLD load on a throttled 20 Mbps link: ~10 s is fine, 22 s with the bar stuck was flagged "bugged".

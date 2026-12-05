@@ -31,7 +31,7 @@ Each claim is tagged by how well it is supported:
 - **Renderer default.** PixiJS switched the `autoDetectRenderer` default from WebGPU to WebGL in v8.1.0 [doc]. The renderer guide marks WebGL "✅ Recommended" and WebGPU "🚧 Experimental".
   - https://github.com/pixijs/pixijs/releases/tag/v8.1.0
   - https://pixijs.com/8.x/guides/components/renderers
-- **Current version** is v8.19.0 (June 2026) [doc]. Relevant additions:
+- **Version** at research time was v8.19.0 (June 2026) [doc]. Update 2026-12-04: current is 8.23.0 (2026-11-11), and `spine-pixi-v8` needs Pixi >= 8.16 since 4.2.103; the studio kit pins 8.23.0 (`research/2d_base_tools_pipeline_2026-12-04.md`). Relevant additions in 8.19:
   - `preference` accepts an array, e.g. `['webgl','canvas']`, which hard-excludes WebGPU.
   - WebGPU "transient" MSAA buffers cut mobile bandwidth.
   - A workaround for an iOS 18.0-18.1 WebKit mip bug.
@@ -337,7 +337,7 @@ Ranked by performance/quality fit for a 2D slot frontend (my synthesis; there is
 | @pixi/spine-pixi (community port) | https://npmjs.com/package/@pixi/spine-pixi | Lacks dark tint. Superseded. |
 | **AssetPack** | https://pixijs.io/assetpack/ | The asset pipeline to standardise on. |
 | **PixiJS Devtools** | https://github.com/pixijs/devtools | Scene and texture inspection. |
-| **pixijs-skills** (official agent skills, bundled in `pixi.js` ≥8.19 at `node_modules/pixi.js/skills/`) | https://github.com/pixijs/pixijs-skills | Useful when coding with agents, to keep v8 API usage correct. |
+| **pixijs-skills** (official agent skills, bundled in `pixi.js` ≥8.19; merged into one `pixijs` skill and offered as a Claude Code plugin since 8.23.0) | https://github.com/pixijs/pixijs-skills | Useful when coding with agents, to keep v8 API usage correct. |
 | **Spector.js** | https://github.com/BabylonJS/Spector.js | WebGL frame capture. Essential. |
 | **GSAP** (free) | https://gsap.com | The best timeline tweening; now free. |
 | tween.js | https://github.com/tweenjs/tween.js | A tiny alternative. |

@@ -37,6 +37,8 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 - `slot-frontend-researcher` (read-only)
 
 ## Pipeline every game follows
+**Base (decided 2026-12-05):** every new game is built on one versioned studio kit: TypeScript + PixiJS 8.23 + Vite, Spine 4.2 through `spine-pixi-v8` 4.2.120, GSAP, Howler and AssetPack, with a plain shared HUD and bet bar.
+
 Brainstorm -> Research -> Outline -> Rough Draft -> Basic Shapes -> Design -> Format, each stage ending in a gate with pass/fail criteria. Which agent owns each stage, the files it hands on, the folder layout, and which tools to adopt now, trial or skip are all in [research/2d_base_tools_pipeline_2026-12-04.md](research/2d_base_tools_pipeline_2026-12-04.md). It also compares the bases to build on: PixiJS v8 studio kit, web-sdk, Phaser 4, Godot, Defold, Cocos, Construct, Unity.
 
 ## Install

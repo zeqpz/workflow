@@ -65,6 +65,9 @@ version; a fix ships to every game by bumping that version and re-running the ga
 | E. Defold or Godot | rewrite in Lua or GDScript on a WASM runtime | 8-12+ weeks | Spine 4.2 only (Defold) or custom web templates (Godot); WASM heap against the 300 MB budget unproven | Reject |
 | F. Unity Web or Construct 3 | editor engines with gambling-licence clauses | not costed | licence terms to settle with each vendor first | Reject |
 
+**Decided 2026-12-05: the owner chose A, the studio kit.** Every new game is built on it. Phase 0 of the migration
+(3.5) is under way: the skill corrections in section 2 are made; the Spine Professional seat is the owner's purchase.
+
 ---
 
 ## 2. What the studio already has: skills, measuring tools and budgets that pass
@@ -94,7 +97,7 @@ minified)** copied per game plus a 660-870 KB `index.html`; no game frontend has
 TypeScript or tests [measured, 2026-12-04]. Two game repos already run a Node/TypeScript math workspace
 (`@slot-engine/core` 0.4.0), so Node tooling is not new.
 
-**Corrections this report makes to existing skills** (follow-up edits, not done here):
+**Corrections this report makes to existing skills** (made on 2026-12-05, after the base decision):
 
 | File | Says now | Should say | Source |
 |---|---|---|---|
@@ -216,7 +219,7 @@ every upgrade would be the studio's. Copy its ideas, not its code.
 
 | Phase | What | Effort [estimate] | Done when |
 |---|---|---|---|
-| 0. Decide and fix docs | owner picks the base; buy one Spine Professional seat; correct the CSP lines in three skills; pin versions (Pixi 8.23.0, spine-pixi-v8 4.2.120, GSAP 3.15.1, Howler 2.2.4, AssetPack 1.7.0) | 1 day | decision recorded in this repo |
+| 0. Decide and fix docs | owner picks the base (done 2026-12-05: the kit); buy one Spine Professional seat; correct the CSP lines in three skills (done 2026-12-05); pin versions (Pixi 8.23.0, spine-pixi-v8 4.2.120, GSAP 3.15.1, Howler 2.2.4, AssetPack 1.7.0) | 1 day | decision recorded in this repo |
 | 1. Lift the kit | new `studio-kit` repo (npm or pnpm workspaces, Vite, TS). Start from the newest split-file game (about 10 plain JS/CSS files) and the latest fixes in the others, not from scratch. Packages: `core` (RGS client, book player, FSM/timeline, loader with budgets, MOBILE tier, context-loss soft reload, `__qa` hook), `ui-kit` (plain bet bar, menus, Game Info, replay window, social strings), `fx` (particles, filters, shader template), `audio` (bus, sprites), `qa` (schemas, gates, Playwright suite). Add one contract test per past inherited bug | 2-4 weeks | template game passes the Gate 4 - Rough Draft and Gate 7 - Format checks |
 | 2. First game on the kit | the next new game runs all seven stages (section 6) | normal game time + ~1 week | published through Gate 7 - Format |
 | 3. Existing games | released games are not ported for score: a released game cannot be re-rated. Port a game only when it needs a large new version or a fix the kit already has; otherwise keep its single file and copy lessons into the kit | per game, 1-2 weeks | port passes the same gates |

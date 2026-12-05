@@ -77,7 +77,7 @@ How we do it (zeqpz/orleans `rules.js`):
 - Verify by scanning every text node and the `aria-label`/`title`/`alt`/`placeholder`/`value` attributes on every screen (shop, rules, autoplay, replay), hidden ones included, with an XGC wallet: zero restricted words and no "$".
 
 ## Hosting
-CDN path is `<cdn>/<gameUUID>/<version>/index.html` -> Vite `base: "./"`, relative asset paths everywhere (absolute `/assets` 403s). CSP is `default-src 'self'`: no external fonts/scripts/analytics, cannot be extended.
+CDN path is `<cdn>/<gameUUID>/<version>/index.html` -> Vite `base: "./"`, relative asset paths everywhere (absolute `/assets` 403s). CSP lets the page reach only its own folder, `data:` and Engine's RGS hosts (so `rgs_url` must be one of them), and cannot be extended: no external fonts/scripts/analytics. `eval`, `blob:` scripts and WASM are allowed; full header in slot-frontend-stack.
 
 ## Checklist before review
 - [ ] state vs events, plain vs hundredths handled; active:false skips end-round
