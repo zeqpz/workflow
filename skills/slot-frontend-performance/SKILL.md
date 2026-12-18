@@ -101,3 +101,39 @@ round; `who.py` who owns the canvases and textures; `loadtime.py` a throttled co
 `wkprobe.py` a replayed round in real WebKit. Probe gotchas: `memlib.console()` keeps only errors and warnings; a
 features screen's body class can be set before it shows (wait for `#intro` gone instead); pass a desktop UA explicitly
 for desktop runs; A/B against the committed build by serving it as `index_before.html` beside the new one.
+
+## A CSS + canvas game's lag pass (Slay Ride, 2026-12-17)
+Medians of at least 5 interleaved runs in headless Chrome (~240 Hz) on a machine saturated by other jobs. Single runs
+there are noise. Code: zeqpz/slayride `frontend/frameloop.js` and `warmpaint.js`.
+- **First-use GPU compiles freeze the first feature rounds.** The first paint of a CSS effect (a card, a multiplier's
+  glow and badge, a fire box) builds a GPU pipeline:
+  - 3-5 freezes of 350-575 ms per run; worst frame median 517 ms;
+  - in the same session a second time the worst is 54-75 ms;
+  - a GPU trace shows compile time in the GPU process while the page's own thread is idle.
+
+  Fix: paint each effect once at ~0.4% opacity for ~1.2 s during a transition (`warmpaint.js`). Worst frame
+  517 -> 79 ms; 0 frames >= 250 ms in 5 of 5 runs. It moves a 0.7-0.9 s GPU stall to the intro hand-over, so hide it
+  under a transition. The first big win (150-350 ms) has the same cause: warm it too.
+- **One frame clock for every always-on loop.** Each loop's own `requestAnimationFrame` asks for EVERY refresh. Each
+  refresh is a full main-thread frame in which every running CSS animation is restyled. Nine loops did that: sky,
+  layers, scene sheets, smoke, board, symbol clips, the rig's Pixi ticker, and Pixi's own `system` ticker (a pointer
+  poll; stop it where the canvas takes no pointer).
+
+  `FrameLoop.raf(cb, wait)` ticks on a fixed 63/s grid and sleeps on a timer between ticks. Slower loops say when they
+  are next due; a clip says when its next frame flips. On screens of about 90 Hz or less it asks for each refresh as
+  before.
+  - Idle on a quiet machine: 215 -> 62 frames/s, main thread 408 -> 186 ms/s, style recalc 208 -> 62 ms/s.
+  - Spins: board render p95 65 -> 55 ms.
+  - Moving the spin button's turning arrows onto it cut spin-time thread work by 16%.
+  - Move the small drift loops too (pieces of an intro, bonus plates floating): one loop per element at 240 Hz adds up.
+- **Size a canvas to the density it is shown at.** A burst canvas supersampled at DPR 2 was 3344x2892 (39 MB),
+  cleared and redrawn every burst frame. At shown density it is 2063x1784, and 2D canvases total 113 -> 87 MB.
+- **One throw kills a canvas loop.** `arc()` with a negative radius throws `IndexSizeError`, and the loop's next
+  frame is never asked for: coins froze in mid-air. A rAF timestamp can be earlier than the `performance.now()`
+  taken when the effect started, so clamp the progress: `u = Math.max(0, (now - t0) / life)`.
+- **What didn't help:** keeping a fit routine from forcing layout (32 -> 0 ms/s in its own frames) changed nothing
+  in total, because other code forces the same layout in that frame. Measure the whole frame, not the function.
+- **Still open there:**
+  - the snow pile's main-thread frame at the intro and bonus hand-overs (0.3-3 s);
+  - DPR-2 symbol-sheet uploads (300+ MB) overlapping the first rounds (400-770 ms frames);
+  - per-cell style reads on phones (up to 99 ms/s during spins).

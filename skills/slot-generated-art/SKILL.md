@@ -1,0 +1,121 @@
+---
+name: slot-generated-art
+description: Make generated slot art (OpenRouter, Gemini 3 Pro Image) that ships unstretched and does not read as AI - the size and aspect table, keying a flat magenta background, lengthening a banner or number plate by repeating its own middle, replacing a plate's sky without breaking the layers cut from it, a handwriting font traced from a generated sheet, and the style calls owners made (one art family across a win ladder, plain poster art for buy cards). Use when generating or installing backgrounds, frames, banners, win splashes, number plates, menu cards, paper or lettering for a slot.
+---
+
+# Generated slot art that ships
+
+Learned on Slay Ride (zeqpz/slayride, 2026-12-17, ~$14 of images). The working code is public in that repo:
+`tools/slayride/orgen.py` (jobs), `install_win_art.py` (keying, lengthening, papers), `install_boxes.py` (banner),
+`sky_normal.py` (sky swap with registration), `hand_font.py` (handwriting font), `install_wood_frames.py` (frames).
+
+## Rule 0: never stretch
+Owners notice a stretched picture at once ("we should never stretch the resolution of the image or sizing").
+- Generate each picture at the shape it is shown at, then only key, crop, pad with transparency and scale DOWN by one
+  factor for both axes. Never set `background-size: 100% 100%` or a border-image on generated art. Show it with
+  `contain` and give its box the picture's own `aspect-ratio`.
+- A frame's opening is drawn to the board's glass shape, so the board's box takes the picture's shape. The old frames
+  were pulled from 1536x1024 to 1978x1855, then ~11% wider again by the box.
+- When one picture must fit several shapes (a number plate under 1-digit and 9-digit figures), make a few lengths
+  (below) and let the page pick the nearest by the measured aspect (`numPlate()` in Slay Ride's index.html).
+
+## Generating (OpenRouter -> google/gemini-3-pro-image)
+- **Output sizes:**
+
+  | Res | 21:9 | 16:9 | 3:2 | 1:1 | 4:5 |
+  |---|---|---|---|---|---|
+  | 2K | 3168x1344 | 2752x1536 | 2528x1696 | 2048x2048 | 1856x2304 |
+  | 4K | | 5504x3072 | | | |
+
+  Cost: ~$0.14 per 2K image, ~$0.245 per 4K image.
+- Keep the key in a file only the tools read, never in a prompt, a log or the repo. Strip local paths from provenance
+  logs before committing: refs were logged as absolute temp and AppData paths.
+- No transparency: ask for "a flat, even, pure magenta #FF00FF background, no shadow or glow on the magenta".
+- A reference image holds a style far better than words. "Redraw the reference's splash, EXACTLY the same style and
+  colours, but reshaped to 3:2" gave a matching rounder copy in one try.
+- A safety refusal is final: never reword a prompt to get past it.
+- Check every output before installing it. Bad outputs seen:
+  - two overlapping sheets of paper for "one sheet": say "ONE single, whole sheet - not two, no pieces sticking out";
+  - a pink cast from the magenta: say "evenly cream all over, no coloured light on it";
+  - painted rain or snow streaks in a sky that must animate: ask for none, the page draws the weather.
+
+## Keying the magenta
+- Read the key colour off the picture's own border (median of the 8 px edge rows). The "pure magenta" came back
+  anywhere from (253,2,249) to a lighter (241,55,223).
+- Alpha from the distance to that colour (ramp ~38 -> 120 in RGB distance). Un-premultiply the edge pixels:
+  `fg = (a - (1 - al) * bg) / al`.
+- Fill holes inside the drawing (a purple centre can sit close to magenta), but only enclosed gaps that are mostly
+  NOT key-coloured. Leave a gap that touches the picture's edge, or whose mean distance from the key is under ~60,
+  keyed. Slime drips reaching the edge split the background into pockets, and a plain flood-fill from the corner
+  turned them into a solid magenta box.
+- Drop specks (components under ~0.2% of the biggest one), trim to the alpha box plus a few px, and scale down evenly.
+
+## Lengthening a banner or plate by its own middle
+To make a sign longer without stretching:
+- Search for the run `[st, st+L)` of its middle whose two ends look most alike (mean absolute difference of the
+  overlap columns).
+- Repeat that run m times with cross-faded joins (overlap 8-40 px). The total width
+  `W + m*L - sum(overlaps) = target` sets the overlaps exactly.
+- Keep both drawn ends as they are.
+
+Slay Ride's banner: one run repeated 6 more times, join cost 8 on 0-255, no visible seams. The number plate (drawn
+at 2.36:1) was made at 3.3, 4.3 and 5.6 wide this way.
+
+## Swapping a plate's sky without breaking its cut layers
+Layers (roof, trees, lights) are often cut from the plate itself, so a fully redrawn plate no longer lines them up.
+- Ask Gemini (4K, the plate as the reference) for the same picture with a new sky.
+- Scale the result evenly to the plate's width. Register it with ORB features on the foreground (6000 features)
+  -> `estimateAffinePartial2D` with RANSAC -> `warpAffine`. This gave scale 1.0000, shift (-0.1, 8.9) px, 1339 of
+  1500 matches.
+- Composite only the sky mask (dilated 5x5, Gaussian blur 1.6) over the original. Every other pixel stays the
+  plate's own.
+- The mask needs care:
+  - hue/saturation ranges for the old sky;
+  - keep the components seeded where the sky is;
+  - fill small holes;
+  - also take small sky-coloured bits seen between branches (centroid in the upper middle).
+- Drifting cloud sprites cut from the old sky keep its colour on their rims. Recolour them by luminance (dark rims
+  to ink, light to the new sky's tint) rather than regenerating them.
+- Bonus plates that have no cut layers can simply be the new drawing, cover-cropped evenly.
+
+## Lettering and handwriting
+- **Handwriting font from a generated sheet** (`hand_font.py`):
+  - **Sheets:** generate one sheet of capitals and digits and one of lowercase and punctuation, in fixed rows.
+  - **Finding the glyphs:** blur, threshold, find connected marks. Group marks into rows by their centre-y gaps
+    (row profiles merge rows that have descenders), then into characters by centre-x gaps.
+  - **Baseline:** the median bottom of each row's non-descender glyphs. A row of punctuation only (`.,!?`) needs
+    the colon allowed, or its baseline comes out NaN.
+  - **Tracing:** trace with `findContours` RETR_CCOMP at 2x, `approxPolyDP` ~1.6, outer contours clockwise.
+  - **Building:** build with fontTools `FontBuilder`, scaled to cap height and x-height.
+  - **Quotes:** a drawn `'` is an opening mark. Add a half-turned `.close` copy, and map typed `'` and `"` and
+    U+2019/201D to the closing form, U+2018/201C to the opening one.
+  - **Output:** WOFF, since brotli is not installed for WOFF2: 80 glyphs, 9 KB.
+- **Fitting text to a drawn sheet:** measure the plain writing area (low saturation, bright, inside the torn edge) and
+  set it as insets. Flow the text round a corner decoration with a float of its size. A list item next to a float
+  needs `display: flow-root`, or its absolutely placed number lands under the holly. Fit the size by halving
+  (`scrollHeight <= clientHeight`). Its floor must reach ~4-5 px, or the 400x225 pop-out cuts the list.
+- Lettering images that load late grow a column after it was fitted. Re-fit on a `ResizeObserver` of the column. A
+  `scale` fit never changes the column's own size, so this cannot loop.
+
+## Style calls owners made
+- **A win ladder is one family.** Per-tier splashes in each lettering's colours (BIG red, MEGA gold, EPIC purple and
+  lime) read as "way too random ... don't even match". The owner wanted every tier on TOTAL WIN's ice: "get rid of
+  the color idea make them all have the same color / background". Keep the lettering, keep one splash, and give a
+  two-line title a rounder copy of the same splash.
+- **The headline never overlaps the figure.** Put it wholly above the figure. A tall splash moves the figure down
+  rather than leaving the screen.
+- **Buy-menu cards "look too much like AI".** Redraw them plain: flat colours, bold even outlines, one subject on a
+  flat ground with a few flakes, like a screen print, no glossy over-detail. Keep the titles.
+- **Owners notice where a picture stops.** One sky per scene, with no stacked or split backgrounds. Ring or spiral skies
+  were called "weird and obnoxious": use a normal sky and animate it with weather.
+- **Every background moves:** live weather (snow bands, wind streaks drawn as pre-smeared dashes), and intro screens
+  laid over the live scene rather than a still picture.
+
+## Installing and QA
+- **Locked files on Windows:** a file the local server is serving can refuse a write (Errno 22). Write
+  `path + ".tmp"`, then `os.replace` with a few retries. The same goes for a big `index.html` edited by script.
+- **Check every size the reviewers use:** 1200x675, 400x225 and a 375x812 phone, with the late-load queue finished
+  (see stake-approval-checklist). A missing glacier letter or blank paper in a capture was the queue, not the art.
+- **Lettering in an image hides its text:** a picture's alt text never shows, so a missing image looks like missing
+  letters ("SPINS O FI E SS"). Grep the page for every `assets/...` path and check each file exists after renames.
+  A stylesheet fallback still named a deleted splash and logged a 404.

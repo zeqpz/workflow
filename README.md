@@ -9,7 +9,7 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 
 | Folder | Contents |
 |---|---|
-| `skills/` | 10 Claude Code skills, each a `SKILL.md` (see the list below) |
+| `skills/` | 11 Claude Code skills, each a `SKILL.md` (see the list below) |
 | `agents/` | 7 specialist subagents that preload those skills and share the same safety rules |
 | `agenthub/` | Local MCP task hub, so any number of Claude Code sessions can queue work for the agents |
 | `research/` | The sourced research the skills are built from: the web report, Discord digests (summaries only, no raw message dumps), our own review rounds with numbers, the base / tools / pipeline study ([2d_base_tools_pipeline_2026-12-04.md](research/2d_base_tools_pipeline_2026-12-04.md)), and the Juice Dojo polish lessons: tossed-in entrances, bonus pacing, Blender liquid splashes, real sound, parallel sessions ([juice_dojo_polish_2026-12.md](research/juice_dojo_polish_2026-12.md)) |
@@ -20,6 +20,7 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 - `slot-ios-webkit-memory`: why a game reloads or crashes on iPhone (every iOS browser is WebKit), the light MOBILE tier that fixes it, the memory budget that passes on Engine's iPhone 12, phone-tier traps, measuring without an iPhone
 - `slot-animation-pipeline`: Spine 4.2 (spine-pixi-v8), rigs, sprite sheets, GSAP, shader FX, budgets, the reviewer quality bar; pieces thrown onto the board on solved arcs, capping book speed ramps, liquid splashes and wet wall residue simulated in Blender, real cut faces on 3D fruit, non-synthetic sound; rigging painted art in Blender with Rigify / Jiggle Physics / bone heat, blending a character into a layered scene, procedural smoke and flame, looking at animation mid-flight
 - `slot-frontend-stack`: TS + PixiJS v8 + Vite, web-sdk vs custom, the asset pipeline (AssetPack, KTX2/WebP, Howler, fonts), CDN/CSP constraints
+- `slot-generated-art`: generated art that ships unstretched (OpenRouter / Gemini 3 Pro Image sizes and costs, keying magenta, lengthening a banner or plate by its own middle, swapping a sky without breaking cut layers, a handwriting font from a generated sheet, owners' style calls)
 - `slot-tools-and-resources`: catalogue of official and community repos and tools, with links
 - `stake-rgs-integration`: wire format, bets and decimals, default bet on refresh, resume, the Bet Replay window, social mode (the full restricted-phrase table), newer gotchas
 - `stake-math-workflow`: math-sdk, optimisers, publish format, compliance (RTP 96.00-96.70%, buy caps, ETL)

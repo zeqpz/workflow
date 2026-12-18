@@ -63,6 +63,21 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 - [ ] Safari: no VP9-alpha WebM (unsupported) - provide a fallback; no single oversized atlas (iOS crash).
 - [ ] iPhone 12 (the reviewers' phone, iOS 18.6.4): no reloads ("the page repeatedly reloads", "crashes during the bonus and again after reloading" = WebKit killed the tab for memory; rejected on three games 2026-11-16/17) and no lag. Ship a MOBILE tier (`slot-ios-webkit-memory` skill; the lag side in `slot-frontend-performance`): zoom-fit #app, no character or living background, one phone-made background, no idle wanders, tier-aware preloads. Check the WebKit memory model and frame times in iPhone emulation, and play a round in Playwright WebKit.
 
+## Capturing your own build for review (lessons, 2026-12-17)
+- **Fresh session per run.** A local mock RGS keeps an unfinished bonus per `sessionID`: a capture that reuses
+  `sessionID=test` boots straight into a resumed bonus, whose intro covers the game. Use a fresh id each run.
+- **Wait for the late-load queue.** A game that loads extras after the first screen (bonus art, letter images,
+  plates) shows gaps in a capture taken too soon: missing letters, a blank paper, no plate. Load the queue's URLs as
+  `Image`s first, then judge the art. Separately, ask whether a player who buys a bonus at once would see the same
+  gaps.
+- **Shoot a win popup twice.** It counts up through the tiers (BIG -> MEGA -> EPIC), so shoot at ~3 s and again
+  later. A single shot at 6.5 s missed a BIG WIN that had already closed.
+- **Shoot every size the reviewers use:** 1200x675, 400x225 (pop-out S) and a 375x812 phone, for the intros, every
+  win tier and the bonus scenes. 400x225 is where text-fit floors and tall headlines break.
+- **Check every asset path and the console.** Grep every `assets/...` path the page and its scripts name and check
+  each file exists. Log responses >= 400 and page errors in the capture. A stale stylesheet fallback was a 404 the
+  eye could not see.
+
 ## Rules / info screen
 - [ ] Per-mode RTP and max win, paytable, feature explanations, jurisdiction disclaimer.
 - [ ] Paylines/clusters identifiable; per-line amounts shown individually.
