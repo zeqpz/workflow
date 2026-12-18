@@ -30,6 +30,8 @@ Engine has no API key: it trusts only the logged-in browser session. So everythi
 4. Run again with `dryRun: false`. It needs `phase: "done"`, `verified == uploaded`, `errors: []`. Every upload is checked against a fresh listing whose etag is the MD5 of the bytes sent.
 5. **Stale files**: diff the scratch listing (`GET /api/file/game/<team>/<slug>/scratch/front`) against the commit's tree (`api.github.com/repos/<repo>/git/trees/<sha>?recursive=1`, `frontend/` minus `mock_rgs.py`/`__pycache__`).
    - For anything extra, confirm it was deleted in git and nothing references it (`git grep`).
+     - Expected numbers: the dry run's `changed` = A + M + R from `git diff --name-status <last uploaded>..HEAD -- frontend`; the stale list = D + the old names of R. Compare the stale list to that exactly before deleting (Juice Dojo v12: 27 changed, 26 stale, 362 -> 336).
+     - Grepping a deleted file's base name hits ordinary words (`juice`, `stains` matched every file). Grep the exact file names and the patterns code builds them from (template strings like `` `juice_${fam}` ``, `stain_splat${i}`), and read the manifest JSON the loader takes names from.
    - Extras left by OLDER builds (not by your commits) are the owner's call: list them, say that nothing references them, and delete only on a yes. They do not block a publish.
    - Then `POST /api/file/delete {team, game, paths:[...]}`. Use a `paths` ARRAY: a singular `path` answers `{"deleted":0}` silently.
 6. **Publish**: `POST /api/file/publish/front {team, game}` -> `{"version":N,"changed":true}`.

@@ -5,7 +5,7 @@ description: Choose and build slot-game animation (symbol land/idle/win, charact
 
 # Slot animation pipeline
 
-Sources: engine.io Discord (#frontend-sdk-discussion, community-help 2025-2026), Esoteric spine-pixi docs, Pixi v8 docs, our Blender->live-rig pipeline in fallslotsga, the High Peaks visual pass (research/visual_overhaul_2026-11.md).
+Sources: engine.io Discord (#frontend-sdk-discussion, community-help 2025-2026), Esoteric spine-pixi docs, Pixi v8 docs, our Blender->live-rig pipeline in fallslotsga, the High Peaks visual pass (research/visual_overhaul_2026-11.md), the Juice Dojo polish pass (research/juice_dojo_polish_2026-12.md: tossed-in entrances, bonus pacing, Blender liquid splashes, real sound).
 
 ## Pick the technique (best perf/quality first)
 1. **Spine 4.2** (`@esotericsoftware/spine-pixi-v8@~4.2`; pixi-spine is ARCHIVED Feb 2026). Industry default for symbols/characters; json/skel + atlas + webp. Editor major.minor must match the runtime (web-sdk pins 4.2; 4.3 exports break it). Spine Pro for meshes.
@@ -66,6 +66,56 @@ An owner said "the character still doesn't blend" twice before these were all tr
 - **Sprite strips inside SVG**: a parent rule like `svg { overflow: visible }` also applies to a nested `<svg>` and beats its `overflow="hidden"` attribute, so all 12 frames show side by side. Give the strip's window its own `overflow: hidden` rule.
 - Feature props drawn in SVG (a tall tube over a column) should take the box's aspect as a parameter and stretch their middle, so they fill the cells they cover on every layout.
 
+## Things that fly onto the board: solve the throw backwards (Juice Dojo, 2026-12)
+- Easing pieces sideways onto their cells reads as fake ("unrealistically just getting pushed into the middle"). Make each one a real projectile whose apex IS its cell at the line-up moment.
+- With linear drag the flight has a closed form, so it is exact at any frame rate and can't drift:
+  - vertical: `y = y0 + (g/c)t + (v0 - g/c)(1 - e^-ct)/c`
+  - sideways: `x = x0 + vx0(1 - e^-kt)/k`
+  - Bisect the flight time T for the rise; `v0 = (g/c)(1 - e^cT)`; `vx0 = (cellX - x0)k/(1 - e^-kT)`.
+- Solve gravity per wave from the top row's flight time. Lower rows then leave later and everything meets at once.
+- Cap the side offset by flight time (`.6 S (e^kT - 1)/k`), or long throws arrive still sliding (307 -> 70 px/s).
+- Hold the formation with an exact critically damped spring on both axes (`e(t) = (e0 + (v0 + w e0)t)e^-wt`, w = 9), so knocks settle back in line.
+- Check it with a path overlay drawn by a pre-script: every arc must end on its own cell.
+
+## Speed ramps from the book: cap them in the front end
+- A per-wave `pace` that climbs (+0.025 a wave), times a bonus multiplier, with gravity scaling as pace², put a 50-wave frenzy at 1.7x speed and 2.9x gravity by wave 22. Every throw lasted about half a second.
+- The owner called it "unwatchable" and reported the throws as missing. They were there, just too fast to see.
+- Keep bonus waves near the base game's pace (we use `min(1.12, 1 + (pace - 1) * .3)`).
+- Check the LAST waves of the longest bonus, not the first.
+
+## Liquid FX rendered in Blender (Juice Dojo splashes and wall residue, 2026-12)
+- Photo flipbooks of splashes (3 frames) looked pasted on. What the owner wanted: Mantaflow FLIP liquid at real scale, bursting out of the fruit.
+- **Render:** Cycles GPU, orthographic front camera, transparent film, motion blur. Material: glossy IOR 1.34 over random-walk subsurface.
+- **Frames:** 12 frames of the first 0.18 s; frame 0 is the juice still in the fruit.
+- **Kinds:** radial burst, fans (0/45/90 degrees; mirroring covers the rest; turn them to the stroke), tearing sheet, pulp, spray, blob, 2-3 takes each. Drop any take that reads as a shock-wave ring.
+- **Sim details:**
+  - Put the back light in its own light group, so the packer can make thin sheets half see-through.
+  - Viscosity is about 20x slower to simulate; use surface tension for pulp.
+  - Resolution 160 is a bit lumpy.
+- **Wall residue:**
+  - Simulate juice hitting the sim's back wall; take a depth pass for thickness.
+  - Render each splat lit from the left and from the right, and slide the highlight between the two as the camera moves. That reads as wet; a single render reads as paint.
+  - Drips leave beads and swell at the head.
+- **One grey atlas for every colour:** tint at draw time on a scratch canvas (fill the colour, `hard-light` the grey, `destination-in` the grey). Highlights stay white and memory is one atlas, not one per juice.
+  - Cost: mean frame time unchanged, p99 +0.9 ms.
+  - Download: 2.9 -> 1.7 MB desktop.
+- **Replays:** seed the splash dice by cut order, juice and power, never by screen position, so replays repeat.
+- **Tune by eye before shipping:** opaque pale liquids (milk drawn twice) became white sheets over the board, and wall stains came out louder than the fruit. Tone them down (milk once at 78%, stains about a third fainter).
+- Rebuild script and numbers: research/juice_dojo_polish_2026-12.md.
+
+## Real cut faces on 3D-rendered fruit
+- To replace a flat cut face:
+  - warp one generated cross-section picture onto the exact outline of the model's cut cap;
+  - use it as the cap material with the same camera and lights;
+  - re-render every frame into the existing sheet.
+- Keep frames, clips and bounding box identical: only the pictures change and the frame cost stays the same.
+- Check that the re-rendered whole-fruit frames match the shipped ones (alpha identical, small RGB difference).
+
+## Sound effects that don't sound synthetic
+- Generated takes at 24 kHz have nothing above about 12 kHz: they sound muffled, and an exciter only fakes the top end.
+- Regenerate from recordings of real sources at 44.1 kHz and layer heavy hits from real instruments (multiplier hit: taiko + bronze bell + crash).
+- Check it with numbers: energy above 12 kHz, peaks around -1.5 dBFS, no missing files. Then listen.
+
 ## Generated art
 - Keep it in the game's style: a realistic generated prop was rejected for a cartoon game ("it should still be cartoon style"). Send the game's own master picture as the style reference, and a shape reference when the owner gives one.
 - Transparent output is never 4K: draw the layer on flat magenta and key it out.
@@ -77,6 +127,12 @@ An owner said "the character still doesn't blend" twice before these were all tr
 - An agent's embedded browser pane often reports `document.hidden`: animations are frozen in its screenshots and the game fast-forwards its holds. Photograph with a headless Chrome instead: `tools/qa_shots.py OUT scene | replay:<mode>:<event> | js:<file>` takes a burst of shots through the moment.
 - Check a feature in a REAL replayed round (note two or three book ids that trigger it early), not only with a fake event: the fake skips state the real one needs.
 - Look at every picture. A run with zero console errors still had a flame strip leaking across the board.
+- Catch stuck states, not just errors:
+  - hook `error`, `unhandledrejection` and `console.error` before the page runs;
+  - at the end of the round, probe the timescale (back to 1), the camera zoom (1) and that the round is no longer playing. That catches slow motion left on after a Skip mid-animation.
+  - Fire Skip at a chosen time with a small shot interval, or it lands late.
+- Shot times are wall-clock. A round you slowed down or lengthened ends at a different moment, and the shots land on the end screen. Find the moment with a probe first.
+- A sheen or glare swept over PART of the play area gets removed ("its stupid and doesnt cover the screen"). Light the whole scene or nothing.
 - A text label on a feature effect is the first thing an owner removes ("get rid of the text on the multipliers", twice). Say it with the picture and the cells; keep words in the ticker line.
 
 ## Production workflow
