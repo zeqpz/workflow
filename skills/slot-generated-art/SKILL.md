@@ -34,6 +34,11 @@ Owners notice a stretched picture at once ("we should never stretch the resoluti
 - A reference image holds a style far better than words. "Redraw the reference's splash, EXACTLY the same style and
   colours, but reshaped to 3:2" gave a matching rounder copy in one try.
 - A safety refusal is final: never reword a prompt to get past it.
+- HTTP 402 is an empty balance, 401 a dead key. Neither is worth a retry: carry on with what can be made from the art you have, and tell the owner.
+- Count fingers, straps, buttons and lamps on every output, and check which hand it is, before cutting it up.
+- Edit the KEPT picture for its variants (moving things out, all lights off, ground redrawn round the feet) instead of asking for a new one: the
+  edits line up with it, and the difference between the two is your mask.
+- Ask for the frame of a world at 87 % size when it must land on an existing opening: it leaves room for horns and icicles instead of cutting them.
 - Check every output before installing it. Bad outputs seen:
   - two overlapping sheets of paper for "one sheet": say "ONE single, whole sheet - not two, no pieces sticking out";
   - a pink cast from the magenta: say "evenly cream all over, no coloured light on it";

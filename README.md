@@ -9,7 +9,7 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 
 | Folder | Contents |
 |---|---|
-| `skills/` | 11 Claude Code skills, each a `SKILL.md` (see the list below) |
+| `skills/` | 12 Claude Code skills, each a `SKILL.md` (see the list below) |
 | `agents/` | 7 specialist subagents that preload those skills and share the same safety rules |
 | `agenthub/` | Local MCP task hub, so any number of Claude Code sessions can queue work for the agents |
 | `research/` | The sourced research the skills are built from: the web report, Discord digests (summaries only, no raw message dumps), our own review rounds with numbers, the base / tools / pipeline study ([2d_base_tools_pipeline_2026-12-04.md](research/2d_base_tools_pipeline_2026-12-04.md)), and the Juice Dojo polish lessons: tossed-in entrances, bonus pacing, Blender liquid splashes, real sound, parallel sessions ([juice_dojo_polish_2026-12.md](research/juice_dojo_polish_2026-12.md)) |
@@ -25,6 +25,7 @@ Know-how for building HTML5 slot games for Stake Engine (Engine / engine.io) tha
 - `stake-rgs-integration`: wire format, bets and decimals, default bet on refresh, resume, the Bet Replay window, social mode (the full restricted-phrase table), newer gotchas
 - `stake-math-workflow`: math-sdk, optimisers, publish format, compliance (RTP 96.00-96.70%, buy caps, ETL)
 - `stake-approval-checklist`: pre-submission QA plus a "don't ship this" list of real reported bugs
+- `slot-rework-takes`: rework a sloppy or "AI made" front end with a team of agents, several scored takes per element, the list of tells, prompts, how to split the work
 - `stake-engine-publish`: upload, verify and publish on studio.engine.io from the logged-in dashboard tab, delete stale files, check the launcher serves it, lobby tile and cover art
 - `agenthub`: how to hand tasks to the hub
 
@@ -65,4 +66,4 @@ Summary of how it works and why it's safe:
 - Each task runs through `claude -p --agent <name>` in Claude Code's `auto` permission mode.
 
 ## Freshness
-The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23; the loading-screen, Popout S and Route C publishing notes on 2026-12-03; the iPhone 12 memory budget and phone-tier traps on 2026-12-01; the base/tool comparison, tool versions and prices, and Engine's CDN security policy (read from a live game's headers) on 2026-12-04. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.
+The rules change often. The RTP band, star thresholds and bet limits shown were correct on 2026-11-08; the social-mode table and replay-window requirements on 2026-11-16; the Blender add-on notes (4.2.3, Jiggle Physics 4.5.3) on 2026-11-23; the loading-screen, Popout S and Route C publishing notes on 2026-12-03; the iPhone 12 memory budget and phone-tier traps on 2026-12-01; the base/tool comparison, tool versions and prices, and Engine's CDN security policy (read from a live game's headers) on 2026-12-04; the Slay Ride rework notes (hands, scenes, takes, first-use freezes, image service errors) on 2026-12-22. Re-check https://studio.engine.io/docs and the approval guidelines before relying on them.

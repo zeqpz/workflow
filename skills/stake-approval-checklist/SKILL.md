@@ -90,6 +90,10 @@ Dashboard rejection text quotes reviewers: players would place "1-2 bets before 
 - [ ] Polished symbol animations (land, idle, win), bonus transitions, win modals with motion, a good bet bar.
 - [ ] No "generic AI" tells: stock gradients, default fonts, emoji icons in the HUD, glow-border cliches. Use custom bitmap fonts and icons.
 - [ ] Original SFX (reviewers recognise reused sounds).
+- [ ] The character has varied acts tied into play (it starts the effect), not one idle loop; hands anatomically right in every act: digits
+      counted, the right hand on the right arm, no bending fingers, in every outfit.
+- [ ] Entering a bonus changes everything: frame, cells, scenery, bar tone, character, sound. Then play it to the end and check it all changes back.
+- [ ] Secondary screens (rules, bonus menu, replay card, error card, first cards) are at the board's level of finish.
 - [ ] 60 fps on a mid phone; no hitches at spin start / big win / bonus entry (see slot-frontend-performance skill).
 
 ## Math (see stake-math-workflow)

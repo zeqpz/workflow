@@ -1,0 +1,71 @@
+---
+name: slot-rework-takes
+description: Rework an existing slot front end that looks sloppy or "AI made" with a team of agents, one element at a time, several real takes each, scored and the best kept - the brief, how to split the streams so agents never touch the same files, the 10-point score, the list of tells to ban, reusable prompts, and the order of merging and testing on one machine. Use when an owner or an Engine reviewer says a game feels generic, unpolished, uneven or AI generated, or asks to "redo it several times and pick the best".
+---
+
+# Rework a slot in takes
+
+From the Slay Ride rework (2026-12-22): seven streams, about 60 elements, every take scored in a log. Code and logs are public:
+zeqpz/slayride, `docs/rework/` (BRIEF.md, log/*.md, craft/*.md). Numbers and stories: `research/slayride_rework_2026-12.md`.
+
+## 1. Look before planning
+1. Capture the game as it is: every screen, every bonus from Start to the end, as timed contact sheets (`tools/slayride/qa/capture.py`).
+   Stills hide what is wrong; a sheet with milliseconds shows the frozen half second and the pop.
+2. Write a table: where | what reads as sloppy. One line each, naming the thing ("flat yellow discs for coins"), not a mood.
+3. Paste the owner's and the reviewer's own words into the brief. They outrank every concept picture made later.
+
+## 2. What reads as AI or sloppy (ban it in the brief)
+- A gradient or glow blob standing in for a drawn thing: fire, smoke, coins, light with no source.
+- Web panels: rounded see-through boxes, backdrop blur, 1 px borders. System fonts, emoji.
+- One generic motion on everything: every symbol lands with the same squash, wins with the same pop, leaves in the same shatter.
+- Everything starts or stops on the same frame; whole groups fade in together; linear motion.
+- A bonus that is the base game in another colour. Stretched pictures. Magenta or white fringes. Words drawn on an effect.
+- **Hands**: too many or too few digits, a left hand on a right arm, bending rubber fingers. Count them on every picture (see `slot-animation-pipeline`).
+- Secondary screens (rules, menus, replay card, errors) a level below the board. Reviewers open them first.
+
+## 3. Split the work so nobody collides
+- One stream = one git worktree and branch = its own files. The brief has a table: stream | owns | never touches.
+- A shared file (`index.html`) gets small, regional edits only; new code goes in the stream's own file.
+- Put the seams in code before the streams start: one attribute for the current world (`<html data-world>`) and three events
+  (`will` load and decode, `cover` swap now, `did` let go). Everybody else only reads them.
+- A 16 GB machine takes one Chrome or Blender for measuring at a time. Functional checks can share it, timing runs cannot.
+- No agent pushes or uploads. One session merges, reruns the generated tables, tests the merged build, pushes.
+- Merge early: half the late bugs were at the seams (the board resized as a win screen left; Santa's old drift under new feet).
+
+## 4. One element: the loop
+1. One line: what must this say to the player? ("this whole column is now xN")
+2. Two to four real takes: another staging, order or timing. A tweak of a number is not a take.
+3. Capture each at game size with real frame times. Look at every sheet.
+4. Score 0-2 on each: reads in one second at game size | fits the game's world | weight and timing | belongs to this moment | no AI tell.
+5. Keep the best and log it: take, score, one line why. **Under 8 of 10: redo.** Log the rejected ones too, or the next agent makes them again.
+6. Commit that element before starting the next.
+
+Where takes paid off: a refusal before the bang (two tugs on a cracker beat one long pull, 9 to 6), one chain of cause and effect (the
+number is the hammer), and exits by material (fur, glass, gold, paper) instead of one shatter for all.
+
+## 5. Prompts that worked
+**Worker brief** (fill the brackets):
+> You own [stream]. Read docs/rework/BRIEF.md in full, then the log of the stream before you. Work only in [worktree] and only in the
+> files the table gives you. One element at a time: say in one line what it must tell the player, make 2-4 real takes, capture each with
+> capture.py, look at every sheet, score them by section 5, keep the best, log take, score and verdict, commit. Under 8/10 redo it.
+> Results come from the book: never change, hide or delay one. Do not push or upload. Finish with: what is better (numbers), what is
+> not done, what you could not check.
+
+**Judge** (give it the sheets and the brief, not your opinion):
+> Here are takes A-C of [element] as timed contact sheets at game size. The element must say "[line]". Score each by section 5 with one
+> reason per point lost. Name the frame where it goes wrong. Do not average: pick one, or say "redo" if none reaches 8.
+
+**AI-tell sweep** (after each merge):
+> Walk through every screen at 1200x675 and 390x844. List only things a player could point at: file, screen, moment in ms, what is
+> wrong, how it should look. Skip anything that is a matter of taste.
+
+## 6. When the owner corrects a take
+- The owner's sentence replaces the brief's paragraph, the same hour, word for word. Four corrections were "simpler": the bong's shading, the
+  bar, the panels, the numbers. Try the plain version first.
+- "The old one was better" is about ONE quality. Find it in the old frames (the coin lay sharp against the sky for 8 frames; ours for 5),
+  then rebuild that quality in the new pipeline.
+- After a fix, look for the same fault everywhere. A complaint about one hand was true of seven.
+
+## 7. Before calling it done
+`stake-approval-checklist`; every bonus from Start Replay to its end with the console open; seven window sizes; reduced motion; the
+social wording check; phones by touch; a 60-round soak. Say what was not measured.

@@ -5,7 +5,7 @@ description: Choose and build slot-game animation (symbol land/idle/win, charact
 
 # Slot animation pipeline
 
-Sources: engine.io Discord (#frontend-sdk-discussion, community-help 2025-2026), Esoteric spine-pixi docs, Pixi v8 docs, our Blender->live-rig pipeline in fallslotsga, the High Peaks visual pass (research/visual_overhaul_2026-11.md), the Juice Dojo polish pass (research/juice_dojo_polish_2026-12.md: tossed-in entrances, bonus pacing, Blender liquid splashes, real sound).
+Sources: engine.io Discord (#frontend-sdk-discussion, community-help 2025-2026), Esoteric spine-pixi docs, Pixi v8 docs, our Blender->live-rig pipeline in fallslotsga, the High Peaks visual pass (research/visual_overhaul_2026-11.md), the Juice Dojo polish pass (research/juice_dojo_polish_2026-12.md: tossed-in entrances, bonus pacing, Blender liquid splashes, real sound), the Slay Ride rework (research/slayride_rework_2026-12.md: hands, four-plane scenes, takes).
 
 ## Pick the technique (best perf/quality first)
 1. **Spine 4.2** (`@esotericsoftware/spine-pixi-v8@~4.2`; pixi-spine is ARCHIVED Feb 2026). Industry default for symbols/characters; json/skel + atlas + webp. Editor major.minor must match the runtime (web-sdk pins 4.2; 4.3 exports break it). Spine Pro for meshes.
@@ -47,6 +47,26 @@ Hand-keying every part of every symbol is what produces stiff, samey motion. One
 - Each symbol gets its own four clips: land (~12 f), idle (subtle; a few at a time, long rests), hit (win), burn/leave. Keep the frame-sheet format the runtime already reads, so only the pictures change.
 - QA with contact sheets (every frame of every clip on one page) before packing; the eye catches a popped weight there in seconds.
 
+## A painted character's hands and acts (Slay Ride, 2026-12)
+"His hands face the wrong way", "his fingers get messed up and twist". What fixed it for good (code: zeqpz/slayride `tools/slayride/chars/`):
+- **Never put bones in the fingers of a flat drawing.** It has no other side to show: a few degrees of bend fold the ink, and triangles turned
+  inside out at 47 degrees. A hand is ONE rigid drawing on a wrist bone. A new pose is a new drawing.
+- **Swap drawings on one frame under a smear**, never by cross-fade. Aim for 1-2 smeared frames, the next one sharp and already in place.
+- **Count digits on every generated hand.** The coin fist came with six and passed several looks before anyone counted.
+- **Know which hand it is.** If the page mirrors the character, judge on the page, never on the atlas. Palm to us: thumb on one side and the watch
+  strap; back to us: thumb on the other and the dial. Write the rule down per arm. Most of a sheet can be fixed by flipping it about the cuff.
+- **One size.** Measure the row of four fingers against a hand the master painting already has. Generated act hands were 1.4-1.95x too big.
+- **No good drawing? Set an old hand on a good arm**: the fist from the wrist up over another drawing's watch, forearm and sleeve. No art call.
+- **What moves by itself is its own piece** (a flame, a cord's end, a coin). Shrunk to nothing inside the hand's mesh, a flame leaves a torn sliver.
+- **The cuff turns with the forearm, stiff.** Weights blended through fur tear it. An outfit's wider sleeve must be trimmed to the piece's outline
+  and inked again, or the piece's box cuts it off straight.
+- **Bone heat ties neighbours together** (a thumb to the hat's pom-pom, a fist to a chain). Force such regions to one bone by box or polygon.
+- **Reach**: a smaller hand no longer reaches the mouth. Move a point of the hand to a point on the body, lift the arm so far, bow the head for the rest.
+- **Checks that find it without eyes**: how far each hand triangle turns and stretches against its hand as a whole (limit ~5 degrees), sharp frames
+  at every swap, wrist angle, hand size against the reference. Then a strip of every act at game size, in every outfit.
+- **Acting tied to play**: the character's contact starts the effect (an ember lands, then the fire starts). Give the effect a gate that waits for
+  the contact up to the act's own length; measured gap 2-12 ms instead of 100-390.
+
 ## A character standing in a scene, not on it
 An owner said "the character still doesn't blend" twice before these were all true:
 - **Exposure first**: tint the character to the scene's light. Read the colour of the ground where the character stands (after the page's own dim overlay) and match the character's ground and body tint to it, per scene; ease it when the scene changes.
@@ -58,6 +78,17 @@ An owner said "the character still doesn't blend" twice before these were all tr
 ## Layered backgrounds
 - Back / mid / foreground plates plus small sprites give depth without motion. Ask first whether the owner wants the layers to move at all: "don't make the background and foreground move" came back within a day, and so did "make the background stop bouncing when you press spin". Keep life inside the picture (clouds, a lift, a flag, glints); do not slide, lean or bounce the plates.
 - Foreground pieces live in the camera's layer with their own z-index, so anything else placed in that layer can sit behind them.
+
+- **Four planes** hold up better than back / mid / front (Slay Ride): FAR (sky, hills, falling snow; baked softness of sigma 1.3 at 1920 wide), MID
+  (houses and props, sharp), STAGE (the character and the ground it stands in, one piece), NEAR (bushes, drifts, sigma .7). Planes never slide.
+- **Near plants**: generate them whole on magenta and plant them. Cut out of a painting, every moving branch leaves a hole behind it.
+- **Wind**: rig each plant in Blender (branch chain, loose chain per twig), bake two clips, `calm` (8 s loop) and `gust` (3.5 s). The page starts a
+  plant's gust when the front reaches it, so snow, powder, smoke and bushes answer the same gust and nothing repeats.
+- **Lights from two edits of the kept picture** (moving things taken out; every light out). They line up to a hundredth of a pixel, so each light
+  is cut from what differs. Let a light sink to embers, not to cold glass: yellow over navy goes olive.
+- **Motion blur is baked**: 2-4 smeared copies turned along the path and cross-faded by real speed (180 degree shutter), or Blender's own blur in the
+  clip. Never a live blur filter on something that moves. Shut the shutter on frames where a whole object swaps for its pieces.
+- **Transitions run on the compositor.** A transition drawn by the page's own thread freezes exactly while that thread swaps the scene.
 
 ## Procedural FX textures (no art budget needed)
 - **Smoke**: layered periodic noise (billows, finer curl, ridged streaks), warped by a slow field, saved as a tile that repeats top-to-bottom and side-to-side; scroll two copies at different speeds under a mask. Replaces round cartoon puffs.
@@ -115,6 +146,11 @@ An owner said "the character still doesn't blend" twice before these were all tr
 - Generated takes at 24 kHz have nothing above about 12 kHz: they sound muffled, and an exciter only fakes the top end.
 - Regenerate from recordings of real sources at 44.1 kHz and layer heavy hits from real instruments (multiplier hit: taiko + bronze bell + crash).
 - Check it with numbers: energy above 12 kHz, peaks around -1.5 dBFS, no missing files. Then listen.
+
+- Things that sound alike are the synthetic tell: compare mel pictures of all landings. Ours were .84-.96 alike after a shared low-pass at 4-7 kHz.
+  Give each its material (high-pass for card, closed top for fur, struck partials for iron) and check the attack: blows came 45-122 ms late.
+- Music loops: measure the seam (dB and chord either side) and refuse a loop with a bar 6 dB under the rest. Lyria keeps tempo and ignores key;
+  varispeed of 1-2 semitones buys the key.
 
 ## Generated art
 - Keep it in the game's style: a realistic generated prop was rejected for a cartoon game ("it should still be cartoon style"). Send the game's own master picture as the style reference, and a shape reference when the owner gives one.

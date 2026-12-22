@@ -137,3 +137,30 @@ there are noise. Code: zeqpz/slayride `frontend/frameloop.js` and `warmpaint.js`
   - the snow pile's main-thread frame at the intro and bonus hand-overs (0.3-3 s);
   - DPR-2 symbol-sheet uploads (300+ MB) overlapping the first rounds (400-770 ms frames);
   - per-cell style reads on phones (up to 99 ms/s during spins).
+
+## Second pass on the same game (2026-12-22): load, first use, steady cost
+Tools, all in zeqpz/slayride `tools/slayride/qa/`: `slowlink.py` (serves two builds side by side on a throttled line), `load_perf.py`, `late_perf.py`
+(what arrives after its screen opened), `trace_perf.py --shaders` (names the paint that built a GPU program), `soak.py` (60 rounds, leaks),
+`fallcheck.py`, `orphans.py` (shipped files nothing names). Medians of 3 interleaved runs, new profile each time.
+
+| | before | after |
+|---|---|---|
+| first picture, desktop, 20 Mbps | 3.69 s | 0.49 s |
+| features screen can be left, desktop / phone | 7.51 / 6.63 s | 5.78 / 4.69 s |
+| fetched by then, phone | 15.1 MB | 6.6 MB |
+| longest gap after START, base 68 / 28457 | 1,172 / 1,236 ms | 48 / 56 ms |
+| main thread in a spin | 385 ms/s | 288 ms/s |
+
+- **First picture in the first kilobytes**: the ident's letters as inline paths and CSS colours, before Pixi and the script; no script blocks paint.
+- **One ranked queue for every picture** (FIRST, PLAY, REST) instead of 250 requests at once. The bar counts bytes, not files.
+- **Warm by kind of paint, not by picture.** The freeze is Chrome building a program the first time it meets a blend, a gradient's interpolation, a
+  blur's width or a clip (10-860 ms each). Paint one swatch of every kind at .004 opacity ON TOP of everything: what an opaque card covers is
+  never drawn. A few looks only warm in their real place and scale (a held column's light had to be warmed on the board itself).
+- **Warm from the book**: a replay, a resumed round and a bought bonus are known early, so decode exactly what they will show, then let go of it.
+- **Reading computed styles of moving cells is the hidden cost of a spin.** 35 invisible DOM cells drove a canvas: 70 animated styles worked out 60
+  times a second. Leave an empty animation for the clock and events and compute the fall from the same keyframes in the canvas.
+- **Variables animated by script restyle every child.** Drift a title with `translate` / `rotate` keyframes on the compositor instead.
+- **Share of time spent in late frames** compares two builds fairly when their loops run at different rates; p95 of frame gaps does not.
+- **What stayed out of reach**: p95 under 24 ms at 4x CPU (37-45 ms). No single large piece was left, only drawing less.
+- The price of no hitches is time before START (a replay's card came 1.6 s later on a first visit). Spend it while nothing moves, and say so.
+- **iPhone model**: SNOWED IN 587 -> 334 MB, by one density of each picture, one full-screen layer at a time and releasing title art after use.
