@@ -32,6 +32,32 @@ def launch_chrome(prof, flags, timeout=30):
     raise RuntimeError("Chrome did not report its debug port")
 
 
+def slot(kind="chrome", n=2, wait=240):
+    """Take one of n machine-wide slots, freed when this process ends: several agents or sessions on one PC then never run more than n
+    browsers (or, with kind="blender", n=1, more than one Blender) at a time. A slot is a file with the owner's process id under ~/.slotlocks
+    (SLOT_LOCKS for another folder); one left by a process that died is taken over. Not used by Browser() itself: call it first."""
+    import atexit, ctypes
+    root = Path(os.environ.get("SLOT_LOCKS") or Path.home() / ".slotlocks"); root.mkdir(parents=True, exist_ok=True); t0 = time.time()
+    def alive(pid):
+        if os.name != "nt":
+            try: os.kill(pid, 0); return True
+            except OSError: return False
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        if not h: return False
+        code = ctypes.c_ulong(); ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code)); ctypes.windll.kernel32.CloseHandle(h)
+        return code.value == 259
+    while time.time() - t0 < wait:
+        for i in range(n):
+            f = root / f"{kind}{i}"
+            try:
+                if f.exists() and not alive(int(f.read_text() or 0)): f.unlink()
+                with open(f, "x") as fh: fh.write(str(os.getpid()))
+                atexit.register(lambda: f.unlink(missing_ok=True)); return f
+            except (FileExistsError, PermissionError, ValueError): pass
+        time.sleep(1)
+    raise RuntimeError(f"no {kind} slot came free in {wait} s")
+
+
 class WS:
     def __init__(self, url):
         host, rest = url[5:].split("/", 1)

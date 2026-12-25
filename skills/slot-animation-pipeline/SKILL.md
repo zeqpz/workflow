@@ -211,3 +211,33 @@ Each line beat other takes, 9 or 10 of 10 against 3 to 6 for what was there befo
 3. Pack (AssetPack/TexturePacker), compress (WebP; KTX2 for large), mipmaps on.
 4. Integrate behind a single animation clock; pre-upload textures before first use.
 5. Verify on replay events (normal win, big win, max win, bonus) at 60 fps on a mid phone and in every layout.
+
+## Two drawn characters that live together (Mr. & Mrs. Claus, 2026-12)
+From two flat pictures to 25 and 28 acts without repainting them. Stories: `research/mrs_claus_rework_2026-12.md`.
+- **Cut, don't redraw.** Layers from the drawing itself; behind a front part the part behind runs on in its own nearest flat colour. Compare the rig at rest with the drawing in numbers and by eye at 1x and 2x.
+- **An act is a table row**: name, length, the ms of its key moments, when it plays, its sounds. Everyone else (sound, the partner, the props) works from that row.
+- **One event ties them together.** Each act announces itself (`{act, ms to its moment}`). The other one answers, never the same answer twice running. A couple is worth more than two good loops.
+- **Choosing**: one act every 1.4 to 4.6 s, never one of the last six; news from the game cuts in; Skip cuts what this spin started; asleep after a while without play, woken by the next spin. In a round the pick is drawn from the board (replays match), at rest from dice.
+- **Time the big reaction to the light.** A cheer spent behind the darkened win screen is lost: gasp on the cluster, before the sign, and still be laughing when the light comes back.
+- **Why first takes failed**: the prop before the face, an elbow or sleeve across the mouth, a blink on the wide eye that makes the joke, a hand with no arm visible, a movement too small at game size (turn the whole head, not the pupils). Check a sheet for these five first.
+- **Look for rude poses** at game size: one finger from the back, a hand near the hem of a coat. Two got as far as the sheets.
+- **Keep what is held up inside the window** at every width: pull the hand nearer and a little higher; hide the pair where a face would be cut (and when an open window shrinks to phone size).
+- **A script that plays every act on a fresh rig** and stops at an unknown channel, a NaN or a hand where none belongs. Channels missing from one list left an arm undrawn until another act had run once: sheets made in one go never showed it.
+- Lines thinner than a pixel: draw them fainter, not wider, or glasses and mouth turn into a blot at 400x225.
+- Cost: both together 16 to 31 ms of main thread a second at rest, 24 to 54 while both act. Stop them where nobody sees them (another place, a phone, a covered screen).
+
+## Seating a character in a painted room
+The owner: "his chair is overlapping and it doesnt blend correctly with the background also the tap and bottles are overlapping". In this order:
+1. **Clear the spot.** What the painting has there (a stool, a tap) fights with him. Lay small cover pieces over the plate that carry its own lines and flats on (28 KB for three); the plate file stays as it is. Set a prop down again where nothing overlaps.
+2. **Feet on the right ground.** The base stands on the floor in front of the counter, not on the counter's bottom line. Size it against the same object in the painting.
+3. **The room's light on him.** Work out the washes that lie over the wall for the point where he sits and put them in his shader, a little weaker, one setting per place, changed under the cover of the transition.
+4. **Shadows like the painting's own**: one flat shape under the seat, one under a hand on the counter. Not a soft blob.
+5. Check every window shape: 16:9, 16:10, 4:3, wider than 16:9, 400x225. "Nothing overlaps" at one size is not an answer.
+
+## The board round them
+- **Idles that are a gesture**: one symbol at a time, a new one every 4 to 7 s, 1.8 to 2.6 s long, pictures four times as often as letters, never beside the last one. The snowman lifts his hat, the tree's baubles light from the pot up. 35 endless breathing loops became stills.
+- **Near miss**: say which column is meant. Lamps hang down the next column to stop, a light runs down them, they go out or turn to colours. A box round every held column says nothing.
+- **A bonus opens on a clean board and leaves nothing behind**: the winning spin's multipliers go while the sign hangs, the bonus's go while the way home covers the board. Everything in the bonus belongs to its place, the counter too.
+- **A change of place** needs a cover that is an event in the room (a storm heaps up and slides off, a present shuts and flies open), under 1.6 s. Half a second of plain white is a freeze to the player.
+- **Class names are global.** A twinkling star in the scenery and a WILD's square shared a class, so every WILD went dark as it landed. Scope scenery rules to the scenery.
+- **Three-slice and nine-slice pictures** show hairlines where the slices meet between two pixels. Lay a strip of the same picture under each joint, at its exact place.

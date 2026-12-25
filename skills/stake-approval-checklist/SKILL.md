@@ -115,3 +115,14 @@ Dashboard rejection text quotes reviewers: players would place "1-2 bets before 
 - 16:9 cover required (since Sep 14 2026). Since Oct 2 2026 only 3-star games appear in New Releases and the Slots/Burst lists, ordered by your team's 30-day Insights rank; a released game can't be re-rated. ~7.7/9 reviewer score has earned 3 stars.
 - Engine Network (operators, 5% rev share) opened Oct 14 2026; operators build tiles from your uploaded media.
 - Upload front + math to scratch, verify, owner presses Publish. Submit approval with tile/cover art. Reply in your thread to set "awaiting".
+
+## Found in our own build before a reviewer did (Mr. & Mrs. Claus, 2026-12-24)
+- [ ] **WIN on a slow machine**: make every flying figure land 5 s late and compare the bar with what the book owes. Amounts were counted twice and stayed (2.90 for 2.10). In the max win round WIN must stop at the cap.
+- [ ] **First gesture a tap, a key, a click**: music starts with each of them. Listening once for the press going down gave effects but no music for the whole session on a phone.
+- [ ] **Another tab in front during autoplay**: the round stands still, no sounds pile up, no burst on return.
+- [ ] **Reduced motion on**: every symbol, sign and character is still this version's drawing (an old symbol's code had come back only there).
+- [ ] **Console at every load**: `/favicon.ico` 404 (say `<link rel="icon" href="data:,">` or ship one) and "ResizeObserver loop completed with undelivered notifications" (the page resized itself inside the observer).
+- [ ] **Resize an open game** from desktop to an upright phone and back: characters, signs and the bar follow.
+- [ ] **The rules' Buttons page shows the bar's real keys**, and "tap" on touch, never "press Space".
+- [ ] **The first board** is one a spin might leave: no stripes of letters, nothing on it that pays.
+- [ ] **The labels at 400x225 can be read** (8 px and more), figures up to 1,000,000,000.00 fit.

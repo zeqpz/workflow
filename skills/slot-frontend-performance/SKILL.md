@@ -196,3 +196,38 @@ result on a busy PC says nothing: run old and new in turn, print the load beside
 
 **Reduced motion and "nothing moves" checks** compare pictures of canvases. Compare only the canvases of the scene in question: another scene that lies hidden and finishes loading a few
 seconds later reads as movement.
+
+## Name the graphics program, then leave the blur out (Mr. & Mrs. Claus, 2026-12-24)
+A DOM, CSS and canvas cluster game. Stories and the full table: `research/mrs_claus_rework_2026-12.md`. Tools: `tools/frametrace/` (its README says what each answers).
+First picture 5.6 -> 1.1 s, features screen 9.9 -> 5.5 s, longest stop in the first win 346 -> 115 ms (the last pass took off another third), in an avalanche 376 -> 55.
+
+**Kinds of paint, once more, now with names.** `trace.py --shaders` lists every graphics program a moment had to build and which paint asked for it.
+- **A blur, gradient or glow that runs to nothing in a quick move costs a program for each step of its width.** Leave it out (fade, scale, brightness are enough) before you paint it early. Painting six such
+  blurs early only moved 1.0 to 1.9 s into the loading screen.
+- **The width counts on the screen, not in the stylesheet.** The same move took 57 ms at 1200x675 and 1.8 s at 400x225. Trace the pop-out and a 3x phone too: dense screens enlarge pictures with a smoothing no desktop at 1x uses.
+- **A stand-in must be the real thing**: the real class, turned *and* level, moving as the round moves it. Standing still the same styles take other programs; three guesses failed for that.
+- **Small dressings count.** A gradient strip hiding a hairline under a picture joint cost 394 ms at the first win. A slice of the picture itself as a data URI costs nothing.
+- Fractional pixels change the program (a board well, a flash box). Warm all of them, or put the box on whole pixels.
+- Order: what every spin needs behind the studio ident; what wins and bonuses need in the first still moment after the features screen has landed. All of it behind the ident made everybody wait 3.3 s longer.
+
+**Bursts.** Hundreds of small elements with an animation each are hundreds of layers the browser walks on every frame (1,460 in one avalanche: 41 stops over 100 ms). Draw them on one canvas: 0. Measure the board once per burst, not once per piece.
+Give that canvas the pixels that are shown (15.1 -> 4.8 MB on a phone). With a density under 1, divide the wiped area by it, or old pieces stay at the right edge. Cut the pieces' sheet on the CPU: painted on the graphics card its blurs cost 0.4 s.
+
+**Things that hold on.** An endless `element.animate()` keeps its element, and the whole removed scene round it, alive. Cancel it before the scene goes. Only a soak of 40 rounds with every bonus shows this (count nodes, canvases, their pixels and running timers after a garbage collection).
+
+**The shared clock may sleep, at rest only.** Between two of its frames it need not wake on every refresh: 328 -> 199 ms of main thread a second on a 165 Hz screen, 803 -> 351 on a phone at 4x. In a round the sleep made more late frames.
+
+**Loading.** Fonts as WOFF2 (318 -> 168 KB). Big JSON tables gzipped and unpacked in the page (1.6 -> 0.5 MB), with a check that refuses an old copy. A heavy canvas picture (a neon tube, a candy cane) drawn once by a worker with a context of its own. No `toDataURL` on a
+graphics-card canvas on the way into a bonus (0.3 s a tile): draw in main memory, write it off the thread, long before. Don't ask a shader program whether it is ready with a call that waits for it: use `KHR_parallel_shader_compile`.
+
+**Tried and not kept** (each looked certain in the profiler): asking for styles once per spin instead of per cell; measuring a square once per frame instead of a hundred times; reading places first and writing after; one paint after the other instead of all in one frame (1.3 s slower);
+a small picture in place of the whole word for its blur (other programs). The profiler charges its own work to calls made often. Judge by `cputime.py` or by frames, never by the profile.
+
+**Measuring on a PC that others use.**
+- One browser at a time, builds in turn (A B, B A), at least 3 runs, medians with lowest and highest. `quiet.py` waits for a quiet moment and says whether a run was a fair one.
+- Late share and p95 swing with the PC (1 to 22 % for one build). Longest stop, programs built, MB, and the CPU time of the page's thread (`cputime.py`) do not.
+- **Measure again after the last merge**, all sizes, whole rounds. The worst new stop came from a polish stream's stylesheet, not from the speed stream. To find it, serve copies with one commit taken out.
+- A probe with its own `requestAnimationFrame` loop keeps the page awake: its figures for a game at rest are too high.
+- An emulated phone on a 165 Hz screen serves 165 refreshes a second: 4x CPU looks worse than a real 60 Hz phone.
+- Screen off (Windows log, Kernel-Power 506 / 507) = throw the numbers away.
+- When it is not proven, write "not proven". That sentence led to every fault above.

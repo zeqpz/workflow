@@ -91,3 +91,20 @@ See the `stake-engine-publish` skill. Set `STAKE_TEAM`, `STAKE_GAME`, `STAKE_FRO
 login: the presigned URLs are minted in your logged-in dashboard tab. Claude in Chrome won't hand a presigned URL back
 out of the tab. For a few small files, use the skill's Route C instead: the tab uploads the file itself, from a file
 input.
+
+## frametrace/ - what stops the picture, by name
+Traces of the same moment in two builds, the graphics programs each had to build and which paint asked for them, what every thread did in a gap, the page's own CPU time, and a server that puts builds side by side on a slow line.
+See [frametrace/README.md](frametrace/README.md); how to read the results: `slot-frontend-performance`.
+
+## art_guard.py - was a drawing changed that should not be?
+For an owner who says "don't modify the art". Fails when a picture that shipped before the rework is changed, renamed or deleted, or an added one has no row `| path | source drawing | what was done |` in the logs.
+
+```
+python tools\art_guard.py rework/worlds --base <commit before the rework> --repo C:\path\to\game
+```
+
+## engine_upload/disk_pack.py + disk_upload_tab.js - a whole build from a local commit (Route D)
+For a repo that is private or must not be pushed. The first packs what Engine still needs into parts under 9 MB, the second checks and uploads them from the logged-in tab. Steps: the `stake-engine-publish` skill.
+
+## cdp.slot() - n browsers for the whole PC
+`cdp.slot("chrome", 2)` before you open a browser, `cdp.slot("blender", 1)` before a render: agents and other sessions wait their turn by themselves. A place left by a process that died is taken over.

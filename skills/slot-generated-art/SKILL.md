@@ -128,3 +128,14 @@ Layers (roof, trees, lights) are often cut from the plate itself, so a fully red
 - **Lettering in an image hides its text:** a picture's alt text never shows, so a missing image looks like missing
   letters ("SPINS O FI E SS"). Grep the page for every `assets/...` path and check each file exists after renames.
   A stylesheet fallback still named a deleted splash and logged a 404.
+
+## When the owner says "don't modify the art" (Mr. & Mrs. Claus, 2026-12-22)
+"dont modify art and replace it with script art" came after four streams had recoloured and painted. Ask before the first stream starts: may drawings be changed, may new ones be made, by what means, is there credit?
+- **What you may do with a drawing you must not change**: place, scale, crop, mask, cut out along its ink, take apart into layers, mirror, light with a soft layer in the page, animate. That was enough for frames, signs, win lettering taken apart into letters, labels, a present's lid, falling sweets.
+- **Hold the rule with a script**: `tools/art_guard.py BRANCH --base COMMIT` fails when a shipped picture changed or an added one has no row "path | source drawing | what was done".
+- **Prove a cut**: lay the pieces back together and compare with the drawing, every pixel, before scaling.
+- **Purple or magenta rims** beside black ink are left from the key colour the drawing was once cut out of. Take them out in the cutting tool, so the next cut has none either; look at every edge on dark *and* light ground at 2x.
+- **Stretch only straight runs.** A card becomes a frame, a sign or a counter by scaling the straight pieces between corners and running snow on with its own next piece mirrored. Paper sheets and tags keep the drawing's own proportions.
+- **Don't fake what is missing.** List it for the day there is credit: name, size, what it shows, what stands in for it now.
+- **If new things are allowed**, they are for what the game does not have, never in place of a drawing: ink weight measured on the drawings, colours sampled from them, one shade, one light, judged side by side at 1x and 2x.
+- **The service may refuse with credit left**: HTTP 402 because it sets a call's highest possible price aside first. Try one call, then stop and tell the owner.

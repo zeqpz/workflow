@@ -89,3 +89,24 @@ Do not polish the flattened picture. Expect the owner to widen the order while y
 A check is worth having once it has failed on purpose (`textfit.py --break "CSS"`). It reads screens standing still: a fault that lives only in a movement needs a film, and a fault of taste needs an eye.
 `stake-approval-checklist`; every bonus from Start Replay to its end with the console open; seven window sizes; reduced motion; the
 social wording check; phones by touch; a 60-round soak. Say what was not measured.
+
+## 9. What the Mr. & Mrs. Claus rework added (2026-12-22 to 24)
+Seven streams, a polish round, two speed passes. Stories: `research/mrs_claus_rework_2026-12.md`.
+- **Ask the art question first**: may the existing drawings be changed, may new ones be made, with what? The owner's answer came after four streams had finished; all of it was made again.
+- **Section 0a of the brief: the owner's later words, dated, "they win over everything below".** Change the brief the same hour and tell every running stream.
+- **Take withdrawn work out completely** and check it byte for byte against the original commit. Write "withdrawn, owner's word" in the log, so that nobody brings it back.
+- **Turn a rule into a script** when more than one agent must keep it (`tools/art_guard.py`, a wording check, a size-table check that fails when it is old).
+- **The lock of section 7, ready made**: `cdp.slot()` in `tools/cdp.py` hands out n places per kind for the whole PC and takes back those of a process that died.
+- **Generated files conflict in every merge.** Keep one side, run the generator again.
+- **Names collide at the seams**: two streams both had a `.wsign` and a `.wboard`. Give each stream a prefix in the brief.
+- **After the last merge, three checks, in this order:** (1) the whole matrix: every mode, base, every bonus, max win, at seven sizes, reduced motion, "win shown = win owed", longest gap, console, stuck states; (2) speed again, against the build before; (3) one round as the slowest machine sees it (every flying figure 5 s late).
+- **Read reports for what they do not claim.** "Not proven, and one figure is worse" was the most useful line of the whole rework.
+- **Look for leftovers of older versions** in the corners nobody opens: a plain text banner before the drawn sign, another symbol's drawing with reduced motion on, a symbol of an old set rushing past in the reels, a first board that pays or stands in stripes.
+
+**Owner's sentence to work order** (what one line meant):
+| said | was |
+|---|---|
+| "his chair is overlapping and it doesnt blend correctly" | four faults: where the feet stand, the painting's own stool beside his, a tap behind his bottles, no room light on him |
+| "copy the hud from our [other] game" | the same bar to the eye (side by side on a blank page no pixel differs by more than 8 of 255), only labels, bet logic and wording of this game |
+| "lots of unique animations" | acts with a cause, an answer from the partner, none of the last six again |
+| "get rid of the characters on mobile" | nobody there, also when an open window shrinks to phone size, and something else for the empty wall |

@@ -109,3 +109,11 @@ In Falcos' `tools/falcos/qa/mem_trace.js` (Playwright Chromium, renderer + GPU O
 3. Fix the biggest item, re-measure, repeat. Put the table in the commit message.
 4. Soak, failure test, Playwright WebKit, desktop A/B, `review_checks` on both tiers.
 5. Upload and publish only when the owner says so (see `stake-engine-publish`). The reviewer retests on a device.
+
+## What another game's pass added (Mr. & Mrs. Claus, 2026-12-23)
+390x844 at 3x by the model: at rest 234 -> 183 MB, highest of a session 439 -> 399, back in the base game after three bonuses 270 -> 204. At 844x390: 452 -> 425.
+- **Weather is the dear part.** A snow layer as large as the room behind one small window was 64 MB, at rest too. Two storm planes four times as large as an upright phone shows were 153 and 139 MB, painted at three points to the pixel from tiles drawn at two. Make each layer as large as what is seen of it, at the tile's own fineness.
+- **Pictures the crop never shows** (a tree beside the board on an upright phone) still cost their full size: don't put them on that page.
+- **After a bonus the page must be back within 2 MB of where it was.** Give canvases back (`width = 0`) and cancel endless animations before a scene goes: one flame held 23 elements a bonus.
+- **Watch the loading peak too**: bringing the bonuses' pictures early raised it by up to 48 MB while everything else fell.
+- An upright phone without characters has a bare wall over the board (44 % of the screen). The game's logo hangs there, in a bonus the name of the place. Say "tap", never "press Space". Labels in the bar 8 px or more.

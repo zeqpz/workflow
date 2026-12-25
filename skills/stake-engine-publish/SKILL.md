@@ -1,6 +1,6 @@
 ---
 name: stake-engine-publish
-description: Upload a pushed commit to a Stake Engine (engine.io / studio.engine.io) game's scratch area from inside the logged-in dashboard tab, delete stale files, publish front or math, read the version list, and set the lobby tile (3:4) and cover (16:9) in the Media Editor. Use when the owner says "upload", "publish", "post this for engine", or when lobby art must change.
+description: Upload a pushed commit, or a local one when the repo is private, to a Stake Engine (engine.io / studio.engine.io) game's scratch area from inside the logged-in dashboard tab, delete stale files, publish front or math, read the version list, and set the lobby tile (3:4) and cover (16:9) in the Media Editor. Use when the owner says "upload", "publish", "post this for engine", or when lobby art must change.
 ---
 
 # Upload and publish on Engine
@@ -11,7 +11,7 @@ Engine has no API key: it trusts only the logged-in browser session. So everythi
 
 ## Before you start
 - The commit is pushed and the working tree is clean (`git rev-parse HEAD origin/main` equal, `git status --short` empty). The tab reads GitHub, not your disk.
-- Route A needs a PUBLIC repo: the tab fetches raw GitHub without a login. A private game repo (Shark Drift's) goes by Route B or C.
+- Route A needs a PUBLIC repo: the tab fetches raw GitHub without a login. A private game repo (Shark Drift's) goes by Route B, C or D.
 - Is there anything new at all? Before "publish the new math/front", compare your local MD5s with the scratch etags in the tab and return only `sameAsLocal` booleans. On 2026-12-03, "publish the new math" turned out to be nothing: all 9 math files equalled the published v1, so there was nothing to publish. Say so rather than republishing.
 - Private words: `python tools/private_words.py origin/<branch>..HEAD` before pushing a public repo. Blender puts the user folder into every PNG. If an earlier commit of the same push holds one, push one fresh commit with the
   final files instead (`git commit-tree HEAD^{tree} -p <last pushed>`), since every version in between goes public too.
@@ -68,6 +68,20 @@ Claude in Chrome's JS tool will not return a presigned URL: the result reads `[B
    Return only the PUT status, the size and a boolean `etag === localMd5`, never the URL or the etag.
 4. Remove the input, then publish (the Publish dialog or `POST /api/file/publish/front`).
 Shark Drift front v2 (one 860 KB `index.html`, private repo) went up this way: PUT 200, etag equal to the local MD5, v2 published.
+
+## Route D: a whole build from a local commit, repo private or not pushed (`disk_pack.py` + `disk_upload_tab.js`)
+Mr. & Mrs. Claus went up this way (its source repo belongs to somebody else and must not be pushed): 86 files, 5.6 MB in about 30 s, nothing left the tab. The two scripts in `tools/engine_upload/` are that route
+cleaned up; the pair was tested against a pretend Engine, the hand-written version on the real one.
+1. Files page, signed in. Set `team` and `game` in `disk_upload_tab.js`, run it, `await __disk.have()`, save the answer as `have.json` in a folder of the working directory (the file tool refuses the temp scratchpad).
+2. `python tools/engine_upload/disk_pack.py <commit> <dir> --repo <game> --front front --have have.json`: takes the git blobs (LF, so the MD5s are Engine's etags), packs only what differs into parts under 9 MB, prints the hashes and how many files
+   Engine has that the commit does not.
+3. Compare its count with `git diff --name-only <last uploaded>..<commit> -- front`. More files than that means the draft is not what you left there: say so before you send anything.
+4. Run the tab script again with `shas` and `files` filled in, `have()`, `input()`, then for each part `file_upload` into the input and `take()`. A part that is not byte for byte yours is refused.
+5. `send()`: one file alone first (a refusal stops there), then six at a time, `index.html` last, then every etag of the bundle against the commit. Needs `phase: "done"`, `same == all`, no errors.
+6. Publish only on the owner's word for this build. Delete the parts afterwards.
+
+**The draft area can change under you.** A day after a good upload 246 front files and `math/index.json` were gone from the scratch area; no session here had done it, the published versions were fine. So list it afresh and compare right before every upload (`send()` stops with
+"draft changed"), and look at the math listing too before anybody publishes math.
 
 ## Checking a whole bundle in one shot
 The SHA-256 of the sorted `key md5` lines of the committed files (MD5 of the git blobs) must equal the SHA-256 of the sorted `key etag` lines from the scratch listing in the tab. Any difference means remote-only or changed files. Orleans was 775/775 equal, plus one unused `seal.webp` left in the bundle: delete it as in step 5 of Route A.

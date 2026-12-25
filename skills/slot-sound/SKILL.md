@@ -54,3 +54,18 @@ dropping it afterwards. Grep the sound table for names nobody calls before addin
 ## 7. Say what ears must settle
 Does the talk sound like people or a texture; is the whistle a person; do the climbing notes charm or tire after a hundred spins; is the bed felt or missed; headphones, a real phone, Bluetooth. And name what
 deserves a real recording: bar talk, car horns, a two-finger whistle, a beer tap, banknotes.
+
+## From another game: Mr. & Mrs. Claus (2026-12-23)
+Measured, not judged by ear either. Stories: `research/mrs_claus_rework_2026-12.md`.
+- **No music all session on phones** when the page listens once for the press going down: the browser counts the gesture only afterwards. Try again on every press, lift, click and key until the context runs, and again if the phone takes it away.
+- **Sounds on timers of their own are late** behind a busy task (up to 0.39 s on a tumble). Let the clunk that is drawn play its sound; plan whooshes ahead on the sound card's clock, less the file's own delay.
+- **A crowd has a limit**: 7 landings, 6 pops, 4 thuds at once, every further one softer; the oldest gives way with a 20 to 30 ms fade; a fanfare never gives way to a tick. Most sounds at once 36 -> 20, an avalanche -9.8 -> -17.6 LUFS, a small win unchanged.
+- **Limiter** at -4 dB, 20:1, and a soft corner nothing passes at -1.2 dB. Measure with both sliders at 100 too.
+- **The music makes room by the lowest wish, never the product**: near miss .5, fanfare .4, win screen .5, .26 on a mark.
+- **One record, other places**: don't crossfade it with a faster copy of itself (1.17 semitones apart for 1.4 s). One copy: out in 0.45 s, change speed while the screen is covered, in on the new place's first frame. Then a lowpass per place: open at home, 1.5 kHz under snow, 800 Hz from the street. Choose
+  the corner on the record itself: 4.8 kHz changed nothing, because nothing of it lives up there.
+- **A win that climbs**: each mark has a blow, heavier each time, and throws something of its own. End the ticking by the count, not by the clip's length: within 30 ms of a click.
+- **Memory**: hold the record once (75 -> 48 MB decoded), one channel on phones (24 MB).
+- **A hidden tab** stands still and starts nothing.
+- **Voices and bodies without a recording** (snore, hiccup, burp), only with the owner's yes: model the source (a train of openings, each a little early or late and stronger or weaker; breath let through while it is open; five resonances that move), then the game's room. Check against published figures for real ones (look them up), and
+  see that the check turns down wrong sounds (a cork is no hiccup). Log them as stand-ins with the exact way to swap a real one in.
