@@ -38,7 +38,20 @@ typeface set to one width, so a count no longer shakes. A white key means ON, so
 - Checks that need no browser (rig geometry, sheets drawn from the export) turned a 5 minute look into 5 seconds and were used ten times as often.
 - Two servers can bind the same port on Windows without an error, and each answers some of the requests.
 
-## 7. Not solved
+## 7. After the first pictures: the same evening and Engine's answer (2026-12-22 to 24)
+The game is called **Holly Haze** since 2026-12-24 (front v10, math v2; repo, folder and slug still say slayride).
+- **The beard, three rounds.** Weights by height, weights by colour, then a layer of its own on all twelve drawings. The owner said after round two that nothing had changed, and was right about what one could see. The first check had measured
+  the skin's lean (13.2 px, then 0) and passed while the beard still looked glued on. The check now measures the swing of the tips as well.
+- **Sound that nobody heard.** Music and air had been in the game for a day at -28 and -38 LUFS. +6.5 and +9 dB, longer loops with events of their own, seven Lyria takes for about $0.56.
+- **Menus step aside**: the game behind them is a small blurred picture; Santa, board and bar fade out. The bonus button lost its word and got the game's own sign with a sack bursting out.
+- **Text cut off on the cards before the game**, seen on Engine's v8. Our check had measured it and not failed. It covers 18 sizes now and ends with an error under 3 px of room.
+- **Engine's reviewer, 2026-12-24**: the name was taken; the balance must have exactly 2 decimals and wins up to 4 without rounding, the replay included. Every landed amount had been exact. The counts between were not, and five
+  currencies had no decimals. Four logo takes, $0.29.
+- **Checked before it went back**: 40,320 amounts in 24 currencies, replays of the base game, all four bonuses and a jackpot, live spins, phone, social wording, yen; then one-cent spins and a replay on Engine's own v10; 1,164 of 1,164 files equal to the
+  commit. The build before fails the same check. On the day this was written the game was in review, not approved.
+- **The disk**: checks killed by a time limit had left 28.6 GB of browser folders. Found because Chrome refused to load pictures.
+
+## 8. Not solved
 - Late frames at 4x CPU throttle: 37-45 ms p95 against a target of 24.
 - No sound here has been judged by ear yet; every pick is by measurement.
 - The iPhone numbers are a model and desktop WebKit, not a device.

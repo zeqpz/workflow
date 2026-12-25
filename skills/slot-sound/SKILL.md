@@ -74,6 +74,10 @@ music off you are still on a beach.
 | interface | -27 and lower | nothing a finger does is the loudest sound |
 | celebration | -22 | |
 
+**Too quiet for one owner (Holly Haze, 2026-12-22).** Music at -28 with the bed ten dB under it, much like the table: "We need background sounds and music now". Both were playing; nobody had noticed them. What was kept, recorded off
+the bus at the default bars (music 70, effects 80; whole scenes, so not the same ruler as the table's loudest 100 ms): music -22 to -23 LUFS, the bed at rest about -31, effects -25 to -29, mix peaks -6 to -9 dBFS. Its loops also grew from 18-20 s to
+32-40 s with each place's own events in them (gusts, a bar piano, a sleigh going over, chains and crows). When an owner asks for sound that is there, measure what leaves the game at the DEFAULT sliders first.
+
 Chain: effects and music each on its own bus | duck on the music 3 to 11 dB, back within a second, a bigger duck never lifted by a smaller one | limiter at -6 dB | ceiling at -1.4 dB.
 Cross cues with equal power, not in straight lines. Fade a sting that the next one ends; cutting it clicks.
 Ducking that measured well in Coconuts, music / bed: small win -3 / -4 dB, 10x -7.5 / -4, trigger -20 / -10; down in 70 to 140 ms, up in 500 to 1100.

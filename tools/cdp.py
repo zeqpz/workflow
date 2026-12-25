@@ -1,13 +1,47 @@
 """Minimal headless-Chrome driver over the DevTools protocol, stdlib only (review tooling).
 
 Used by tools/social_check.py and tools/review/sizes.py. Starts its own Chrome on a debug port the OS picks
-(launch_chrome) with a throwaway profile and kills only that process on close().
+(launch_chrome) with a throwaway profile and kills only that process on close(). A script that is killed (a timeout, a
+stopped task) never reaches close(): its Chrome then ends with it (tie_to_us), but its profile folder stays in Temp, some
+45 MB each. 645 of them filled a disk on 2026-12-24, and Chrome answered with ERR_INSUFFICIENT_RESOURCES. Look now and then:
+
+    python tools/cdp.py leftovers                list the profile folders no Chrome is using, and their size
+    python tools/cdp.py leftovers --delete       delete those that are more than an hour old
 """
-import base64, json, os, random, shutil, socket, struct, subprocess, tempfile, time, urllib.request
+import base64, ctypes, glob, json, os, random, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 MOCK = os.environ.get("SLOT_MOCK", "http://localhost:8755")   # the game's mock RGS (it also serves the front end)
+
+
+def tie_to_us(proc):
+    """Windows: when this script ends, however it ends, so does the Chrome it started (a job object that closes with us)."""
+    if os.name != "nt":
+        return
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateJobObjectW.restype = ctypes.c_void_p
+    job = tie_to_us.job = getattr(tie_to_us, "job", None) or k.CreateJobObjectW(None, None)
+    info = (ctypes.c_byte * 144)()                                   # JOBOBJECT_EXTENDED_LIMIT_INFORMATION (64 bit)
+    struct.pack_into("<I", info, 16, 0x2000)                         # LimitFlags = KILL_ON_JOB_CLOSE
+    k.SetInformationJobObject(ctypes.c_void_p(job), 9, info, 144)
+    k.AssignProcessToJobObject(ctypes.c_void_p(job), ctypes.c_void_p(int(proc._handle)))
+
+
+def leftovers(delete=False, root=None, hours=1):
+    """Throwaway profiles in Temp that no Chrome has open (a running one holds a `lockfile` in its profile)."""
+    free = total = n = 0
+    for d in sorted(p for k in ("review_chrome_*", "memprobe_*") for p in glob.glob(os.path.join(root or tempfile.gettempdir(), k))):
+        if not os.path.isdir(d):
+            continue
+        size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs if os.path.exists(os.path.join(r, f)))
+        age, used = (time.time() - os.path.getmtime(d)) / 3600, os.path.exists(os.path.join(d, "lockfile"))
+        n += 1; total += size
+        gone = delete and not used and age > hours
+        if gone:
+            shutil.rmtree(d, ignore_errors=True); gone = not os.path.exists(d); free += size if gone else 0
+        print(f"{size / 1e6:8.1f} MB  {age:6.1f} h  {'in use' if used else 'deleted' if gone else 'left over'}  {os.path.basename(d)}")
+    print(f"{n} folders, {total / 1e6:.0f} MB" + (f", {free / 1e6:.0f} MB freed" if delete else ""))
 
 
 def launch_chrome(prof, flags, timeout=30):
@@ -18,6 +52,7 @@ def launch_chrome(prof, flags, timeout=30):
     then drove the first one's browser and both runs were garbage (seen 2026-12-01)."""
     proc = subprocess.Popen([CHROME, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={prof}", *flags],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    tie_to_us(proc)
     f, t0 = Path(prof) / "DevToolsActivePort", time.time()
     while time.time() - t0 < timeout:
         try:
@@ -270,3 +305,9 @@ XGC_AUTH = """
 
 def xgc_auth(jurisdiction_social=False):
     return XGC_AUTH.replace("__JURIS__", "c.jurisdiction.socialCasino = true;" if jurisdiction_social else "")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] != ["leftovers"]:
+        sys.exit(__doc__)
+    leftovers("--delete" in sys.argv)

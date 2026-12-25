@@ -94,12 +94,22 @@ Do not polish the flattened picture. Expect the owner to widen the order while y
 - **A high score does not outrank one sentence.** Wet wall stains, two rounds of work, were gone the day they were seen. Write a removal into the brief as a rule, with the date and the words, so that no stream brings it back.
 - A sentence with "and also" holds several orders. List them, tick them off one by one, and answer each in the report.
 
+- **"Nothing is changed"** has two causes. First make sure the owner's test copy serves the new build (say the address and what to look at). If it does, stop turning the same knob: two rounds of better beard weights changed
+  nothing one could see; making the beard a layer of its own did (`slot-animation-pipeline`).
+- **Take the owner's guess at the cause seriously.** "Make the beard a sep layer will probably work best" was the right design, and it came from the one who had looked longest.
+- **The plain wish hides a rule.** "It doesnt need to say bonus on the button": the picture has to say it. We let a sack burst out of the game's own sign; the word stayed for screen readers.
+- **Look at the finished picture at full size** in every pass. A contact sheet hides a 1 px line, a 5 px list and a sixth finger.
+
 ## 7. One PC, several agents (what went wrong in one night)
 - **One lock for every heavy program.** The Chrome driver and Blender take the same lock file (`locked.py`). Agents wait in line; for flat things pick a way that needs neither (numpy relief).
 - **A nearly full disk is dangerous.** Memory pressure grows the page file; the disk hit 0 twice and pictures being saved can be cut short. Look at free disk and memory before each long job and wait below a limit. Git's own
   housekeeping can write a second copy of a large repository (`git config gc.auto 0` for the night). Verify with `git fsck --connectivity-only` afterwards.
 - **Windows refuses to overwrite a file somebody has open** (Errno 22): write to a temporary name, then replace, with a few tries.
 - **A stopped comparison leaves its Chrome behind.** Stop only what you started, by process id; other sessions' browsers look the same.
+- **Killed checks fill the disk.** A check stopped by a timeout never deletes its browser's profile: 645 folders, 28.6 GB, drive C: full, and Chrome answered with ERR_INSUFFICIENT_RESOURCES. `python tools/cdp.py leftovers` lists them,
+  `--delete` clears those no Chrome has open; Chrome itself now ends with its script. Run long checks in the background, never under `timeout`.
+- **A red result while other checks run is a question.** One frame held for a third of a second read as a wrong amount. Run that one alone; then believe it, whichever way it falls.
+- **Several sessions in one repo**: each its own worktree and branch, `git fetch` and rebase before pushing, never force. Tell the others in one message what you cover.
 - Late repairs laid straight into a finished picture must also go into its script, and the log must say the script has not been run since.
 - An agent's report is not proof. Look at its pictures yourself, in the joined game.
 

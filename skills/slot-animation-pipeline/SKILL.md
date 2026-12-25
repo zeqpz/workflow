@@ -67,6 +67,25 @@ Hand-keying every part of every symbol is what produces stiff, samey motion. One
 - **Acting tied to play**: the character's contact starts the effect (an ember lands, then the fire starts). Give the effect a gate that waits for
   the contact up to the act's own length; measured gap 2-12 ms instead of 100-390.
 
+## A beard, long hair, a scarf: a layer of its own (Holly Haze, 2026-12-22)
+Three rounds with the owner. "The beard physics are messed up and is stretching his face and his whole beard isnt animated only half." Then: "nothing is changed". Then the owner's own idea, which was the answer: "make the beard a sep layer".
+- **Why weights never worked.** Beard weights by height gave jaw, lips and cigar a share and the locks at the ears none. Weights by colour were better and still one sheet of mesh: hair that swings pulls the skin beside it.
+  **Two materials that move differently are two layers.**
+- **Cut it so nothing opens**: the beard is painted on UNDER the face (40 px of hair beneath the cut edge), the face is a plate on top. The moustache stays with the face.
+- **Every drawing needs its own**: 7 heads and 5 whole-body pictures each got a beard layer with its own bones and springs, five for a head, three for a figure. One set of springs cannot fit a face from the side and from the front.
+- **The skull never stretches.** It inherited 28 to 32 % of squash from the body's big moves: switch off inherited scale on the head bone.
+- **Keep the beard's bones out of bone heat**, and hold it where it lies on something: at chest, chain or sleeve it keeps 30 % of its swing. Free tips had made the medal oval and torn the cuff.
+- Hair and skin overlap colour by colour. Decide each pixel by the vote of its neighbourhood, then look at the mask.
+- **Clear the old one out**: its painted shadow and outline crumbs stay behind in the sky and on the coat.
+- **Measure it** (`chars/check_beard.py`): skull stretch 0.00 %, no face point more than 1.3 px off, cut edge under 3.5 px, tips swing 11 to 36 px. Then one strip per face at game size.
+
+More from the same character:
+- **He goes home when a bonus ends.** He rode the reindeer 4.6 s into the base game. One `home()` that every way out calls (Skip, a lost connection, the total screen), and a check that plays each bonus to its end and looks.
+- **Acting hands may be larger** (25 %, the owner's wish); resting hands and the hand on the leash keep their size, or he looks swollen all the time.
+- A held cigar passes BETWEEN two whole fingers. Fingers painted round it read as broken.
+- What a hand holds has its own bone: bone heat had given the cigar's bone half of his mouth.
+- **Blender says "success" when its script has failed.** Always `--python-exit-code 3`. More than 255 bones need 16-bit numbers in the export.
+
 ## One owner per symbol: why symbols get stuck on the board
 "Icons get stuck in blur, new icons just overlap the old ones" (Coconuts, in a published build). A gust that follows a landing woke symbols
 that were already falling away, because the next spin was pressed within half a second. The idle act replaced their exit clip, the exit's "am I

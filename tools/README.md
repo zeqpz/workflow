@@ -78,6 +78,25 @@ Runs inside the logged-in `studio.engine.io/teams/<team>/games/<slug>/files` tab
 MD5-diffs every file against the scratch listing, uploads what differs and verifies it. Set `CFG.team/game/repo/commit`
 and `partsToDo`, dry-run first. Steps, stale-file deletion, publish and lobby art: the `stake-engine-publish` skill.
 
+### engine_upload/bundle_sha.py - is every file on Engine the commit's?
+One fingerprint over the whole bundle from git, and the snippet that works out the same number from Engine's listing in the logged-in tab. Downloads nothing, answers yes or no.
+
+```
+python tools\engine_upload\bundle_sha.py C:\path\to\game <commit> front=frontend/ --since <last published commit>    # the list for CFG.only
+python tools\engine_upload\bundle_sha.py C:\path\to\game <commit> front=frontend/ --team TEAM --game SLUG            # fingerprint and snippet
+```
+
+## money_check.py - is every amount on the screen the true one?
+Reads the balance, WIN, board figures, win screen and bonus counter on every frame of a real round and compares them with the book in exact decimals: balance 2 decimals, wins up to 4, never cut on the way. Ends with 1 when one is wrong.
+
+```
+set SLOT_MOCK=http://localhost:8901
+python tools\money_check.py format                         # 24 currencies x every bet level x 40 payouts
+python tools\money_check.py replay:base:2209:10000          # a book at a one-cent bet; add :JPY for another currency
+python tools\money_check.py live:10000:4 --mobile --social
+```
+`FIGURES` at the top names each place the game writes money: set it for your game first. A figure that is not listed is not checked.
+
 ## private_words.py - before pushing a public repo
 Looks inside every file version a push would publish, not only the last one, for this computer's user folder name and any `--word` you add, in plain text, UTF-16 and the compressed notes of PNGs. Prints file names, never the
 words; ends with 1 when it finds something.
@@ -108,6 +127,9 @@ python tools\art_guard.py rework/worlds --base <commit before the rework> --repo
 
 ## engine_upload/disk_pack.py + disk_upload_tab.js - a whole build from a local commit (Route D)
 For a repo that is private or must not be pushed. The first packs what Engine still needs into parts under 9 MB, the second checks and uploads them from the logged-in tab. `--folder` takes a finished build that is not in git. Steps: the `stake-engine-publish` skill.
+
+## cdp.py leftovers - test browsers' folders in Temp
+`python tools\cdp.py leftovers` lists the profile folders no Chrome has open, with size and age; `--delete` removes those older than an hour. Chrome started by `cdp.py` ends with its script on Windows, also when that is killed; the folder it used stays.
 
 ## cdp.slot() - n browsers for the whole PC
 `cdp.slot("chrome", 2)` before you open a browser, `cdp.slot("blender", 1)` before a render: agents and other sessions wait their turn by themselves. A place left by a process that died is taken over.

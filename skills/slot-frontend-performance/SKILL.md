@@ -53,6 +53,9 @@ app.ticker.minFPS = 30;
 - Never read layout (offsetWidth, getComputedStyle, animation getters) in a frame loop; batch DOM writes per rAF. Avoid `filter`/`backdrop-filter` over the animating canvas; animated `mask-position` repaints the layer every frame.
 - Hundreds of per-element layers saturate the compositor; prefer one canvas for many moving pieces.
 
+- **A menu that blurs the game behind it**: one small picture per scene, blurred beforehand and stretched over the window, fades in. Never a live `backdrop-filter`. Owners like the character, board and bar to fade out meanwhile,
+  so nothing under the menu has to be drawn at all (Holly Haze, 2026-12-22).
+
 ## Budgets (starting points, not standards)
 iOS crashes come from ONE oversized atlas/texture, not total size. Nobody knows if the Engine CDN compresses - assume raw transfer. Load audio after the game starts; lazy-load extras but never visibly in menus.
 JS+CSS <= ~2 MB; first playable 8-15 MB; total 10-20 MB (35-40 MB called too big for mobile); peak GPU textures <= ~150 MB on iOS; 15-30 animated skeletons on screen; idle symbols static.

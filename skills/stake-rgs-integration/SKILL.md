@@ -30,8 +30,23 @@ Sources: engine.io Discord (#rgs-docs-discussion, #frontend-sdk-discussion, 2025
   - 2026-11-17 (Smukiez & Skelly): "does not dynamically apply the betting parameters returned by /authenticate" - a 1,000 GC wallet with a 10,000 GC default opened at 1,000 GC because the game dropped to the highest level the balance covered. Open on the default EVEN WHEN THE BALANCE CAN'T COVER IT; Spin then answers "Not enough balance - lower the bet/play" without calling `/play`.
 - The ladder = `config.betLevels` filtered to `minBet <= level <= maxBet` on a `stepBet` boundary (a 0/missing bound = no bound; if the filter leaves nothing, use the list as sent; with no list, `[minBet]`). Test it with a mock that can send any default (e.g. a session suffix) and a check that a 2.50 wallet with a 5.00 default opens at 5.00.
 - Feature/ante cost x bet must land on a valid level; disable modes whose `maxBet` is below the current bet.
-- Balance and bet: exactly 2 decimals. Wins: up to 3-4 decimals and must equal payoutMultiplier x bet exactly (1-cent bets exist since May 2026). Huge balances (ARS 10,000,000,000.00) must fit Popout-Small.
+- Balance and bet: exactly 2 decimals, in every currency. Wins: up to 4 decimals and must equal payoutMultiplier x bet exactly (1-cent bets exist since May 2026); how: "Money on the screen" below. Huge balances (ARS 10,000,000,000.00) must fit Popout-Small.
 - Per-line / per-cluster wins shown individually and identifiably.
+
+## Money on the screen (rejected 2026-12-24, passed our own check since; code: zeqpz/slayride `frontend/rgs.js`, `index.html`)
+The landed figures were right. The faults were on the way: counts ran in whole cents, so 1.952 fell back to 1.95 at the next count, a 0.288 cluster stood at 0.14 before its multiplier, and yen, won, rupiah, dong and Chilean peso had no decimals at all ("¥0.").
+- **Two formatters, no third.** A win: as many decimals as the amount needs, from 2 to 4. The balance: always 2 (only a crypto wallet keeps its own number); what must go is cut off, never rounded up (nobody sees money they don't have).
+- **A count runs in the decimals of the win it is going to**, from its first frame. The figure keeps its shape, so nothing jumps and nothing is measured again.
+```js
+places(amount)                      // the 2..4 decimals this amount really needs
+const winRun = (...ends) => { const d = Math.max(...ends.map(v => RGS.places(v))); return v => RGS.money(v, null, d); };
+const fmtBal = v => RGS.moneyBalance(v);
+```
+- Look for every `Math.round(x / 10000)`, `toFixed(2)` and "snap to cents" in count-ups, rolling digits, flying figures, win screens, the bonus counter and the replay card. One left over is enough.
+- **In a bonus the bar's WIN = what the round had when the spin began + `updateTumbleWin.amount`**, never more than the round's payout or the max win. Without the first part it stands still or falls at each tumble.
+- Don't call the new helper `RGS.balance`: that is the wallet call.
+- **Prove it**: `tools/money_check.py` reads each figure on every frame and compares it with the book in exact decimals. Bet one cent, one replay of every mode, a jackpot, live spins, phone, social, a currency
+  without cents. The build before the fix must fail it.
 
 ## Newer gotchas (Sept-Nov 2026)
 - Demo RGS rate limit now surfaces as a Cloudflare 429 WITHOUT CORS headers: the game only sees `TypeError: Failed to fetch`. Treat a failed fetch as "slow down / reconnect" UI; never auto-retry a `/play`.
@@ -100,6 +115,6 @@ CDN path is `<cdn>/<gameUUID>/<version>/index.html` -> Vite `base: "./"`, relati
 - [ ] bet ladder from RGS (within min/max/step); EVERY launch and refresh opens on defaultBetLevel (no remembered bet), even above the balance; ante/buy costs validated; mode maxBet respected (0 = no cap)
 - [ ] autoplay stoppable in every state; needs only the next round covered
 - [ ] bonus buys work under GC with enough balance
-- [ ] 2-dp balance/bet, exact win display, huge-balance layout
+- [ ] 2-dp balance/bet, exact win display (2-4 dp) on every frame, replay included (`tools/money_check.py`), huge-balance layout
 - [ ] resume restores bet; replay works without session; the replay window lists Mode, Base Bet, Cost Multiplier, Total Bet Cost, Payout Multiplier, Total Win with Start Replay / Replay Again, in the link's `lang`
 - [ ] social strings (full table + inflections, mode names without buy/bet/pay, no "$" on GC/SC), scanned on every screen; console clean (favicon!) ; no external requests

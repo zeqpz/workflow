@@ -5,7 +5,7 @@ description: Pre-submission QA for a Stake Engine (engine.io) game - the fronten
 
 # Stake Engine approval checklist
 
-Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https://stake-engine.com/docs/approval-guidelines . The reviewers' 51-item list is private; this covers what has been reported. Rating bar is 6.0 points; ratings are subjective and resubmission is allowed.
+Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https://stake-engine.com/docs/approval-guidelines . The reviewers' own list (52 items on 2026-12-24) stands on each game's Approval page, tab Guidelines, for whoever is signed in: walk it there too; this covers what has been reported. Rating bar is 6.0 points; ratings are subjective and resubmission is allowed.
 
 ## Load and console
 - [ ] Loader: the Stake Engine loader GIF is NOT required since Oct 2025 (older threads say it is). A fast, light branded loader; menus/paytable must not visibly lazy-load (reviewers flag it).
@@ -15,6 +15,8 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 - [ ] Build size: aim 10-20 MB, worry above ~30-50 MB. No duplicate asset loads (check the network tab).
 - [ ] The loading screen waits only for the first screen (not every animation clip), its bar moves by bytes and never parks at 99%, and it cannot hang (a cap). Test a COLD load on a throttled 20 Mbps link: ~10 s is fine, 22 s with the bar stuck was flagged "bugged".
 - [ ] The loading screen carries NO copyright line ("© 2026 Studio · All rights reserved") and NO Engine disclaimer ("Malfunction voids all wins..."). Engine's review of 2026-12-03: "it is enough to have it in the Game Info". Studio wordmark and loading bar only; the disclaimer stays in the rules/Game Info. The whole studio family shared that loader, so fix every game, not just the one flagged.
+- [ ] The cards before the game at every size, measured: at 1200x675 and on phones 384 px wide or less a last line ran out under the drawn edge (found on Engine, 2026-12-22). Our own check had printed the number and
+      passed. A check has to END with an error (exit 1), or nobody reads it.
 - [ ] The intro/feature screen: "Click to play" sits under the feature boxes at every size (it was pinned to the bottom and covered the third box in Engine's launcher, ~800x880); the column shrinks to fit rather than overlapping or scrolling.
 
 ## Layout (reviewers test every one)
@@ -38,7 +40,9 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 - [ ] Every launch and every refresh with no round open opens on `defaultBetLevel` (no remembered bet), even when the balance can't cover it (rejected 2026-11-16 and 2026-11-17).
 - [ ] Bonus buys work under GC: `gameModes[].maxBet: 0` is no cap, never a hidden or "lower the play" card (rejected 2026-11-15/16).
 - [ ] Autoplay can always be stopped, also when the balance can't cover all its rounds; it needs only the next round covered (rejected 2026-11-16).
-- [ ] Balance & bet 2 decimals; wins exact (3-4 dp), match payoutMultiplier x bet for ~10 wins per mode.
+- [ ] **Money** (reviewer, 2026-12-24): "the balance is always displayed with exactly 2 decimal places, while all win amounts are displayed with up to 4 decimal places, without rounding or truncating ...
+      including the replay". In every currency (yen and won had none), and on every frame of a count, not only where it lands. `tools/money_check.py`; the fix: `stake-rgs-integration`.
+- [ ] Shown wins match payoutMultiplier x bet for ~10 wins per mode, at a one-cent bet too.
 - [ ] Win credited after animations; end-round only on active rounds.
 - [ ] Resume mid-round restores the event AND its bet.
 - [ ] Bet Replay: no session, betting UI disabled, deterministic visuals, and the replay window shows Mode, Base Bet, Cost Multiplier, Total Bet Cost, Payout Multiplier, Total Win, with Start Replay before and Replay Again after the round. It respects `lang`.
@@ -125,6 +129,17 @@ Dashboard rejection text quotes reviewers: players would place "1-2 bets before 
 ## Math (see stake-math-workflow)
 - [ ] Compliance tests pass on the exact files uploaded; event ids per mode ready (normal win, big win, max win, loss, bonus trigger, retrigger).
 - [ ] Math frozen - no changes after release.
+
+## Name, and what the Guidelines tab adds (2026-12-24)
+- [ ] **The game's name is not taken.** "A game named Slay Ride already exists on the platform": sent back for that alone, after a whole rework. Search stake.com and the slot databases before the logo is drawn;
+      lists load only in part, so a clean search is no promise. Give the owner four names that are free as far as you can see. What a rename touches: `slot-generated-art`, "A new name late in the game".
+- [ ] A wrong or dead `rgs_url` ends in a clear message, never an endless loader. A junk `lang` falls back to English.
+- [ ] Phones: the page itself doesn't scroll, a double tap doesn't zoom. It still runs on an older phone.
+- [ ] Dear modes and autoplay ask once more before they spend.
+- [ ] The game info tells how to play: what each button does. Sound can be switched off.
+- [ ] No `/play` when the balance is short; no `end-round` after a round that paid nothing.
+- [ ] The replay works at 400x225 as well.
+- [ ] After a send-back, look for the same fault in the sister games: they share the money, loader and replay code.
 
 ## Process / platform (Nov 2026)
 - Platform rebranded "Engine": dashboard, docs, insights and share links on studio.engine.io; demo RGS rgsd.engine.io.

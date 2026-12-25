@@ -36,6 +36,7 @@ Owners notice a stretched picture at once ("we should never stretch the resoluti
 - A reference image holds a style far better than words. "Redraw the reference's splash, EXACTLY the same style and
   colours, but reshaped to 3:2" gave a matching rounder copy in one try.
 - A safety refusal is final: never reword a prompt to get past it.
+- **Say the price before you spend, and the running total while you do.** "How did u use all the credits ???" came after a day of spending nobody had announced. `GET /api/v1/credits` says what is left. A logo cost four takes, $0.29.
 - HTTP 402 is an empty balance, 401 a dead key. Neither is worth a retry: carry on with what can be made from the art you have, and tell the owner.
 - Count fingers, straps, buttons and lamps on every output, and check which hand it is, before cutting it up.
 - Edit the KEPT picture for its variants (moving things out, all lights off, ground redrawn round the feet) instead of asking for a new one: the
@@ -125,6 +126,14 @@ Layers (roof, trees, lights) are often cut from the plate itself, so a fully red
   were called "weird and obnoxious": use a normal sky and animate it with weather.
 - **Every background moves:** live weather (snow bands, wind streaks drawn as pre-smeared dashes), and intro screens
   laid over the live scene rather than a still picture.
+
+## A new name late in the game (Slay Ride -> Holly Haze, 2026-12-24)
+- **Order**: the owner picks from four names that seem free; then the logo; then every place that says it.
+- **Places**: page title, logo picture and its alt text, the sign in the scene, rules, the loading screen, the replay card, Engine's Settings > Game name, the 3:4 tile. Folder, repo, slug, code names and storage keys stay as they are.
+  Search the built page for the old name at the end, in every spelling.
+- **One line beats two** on a wide sign: the letters are as tall as the stacked ones' and nothing covers them.
+- **Letters made of things** (a wreath as an O) come back too dark to read as letters. Lift them until the word reads at 400x225.
+- **The new logo has another shape** (1200x447 for 1200x400). Look at every place it sits, the smallest phone first: a card at 320x568 lost its last line to it.
 
 ## Installing and QA
 - **Locked files on Windows:** a file the local server is serving can refuse a write (Errno 22). Write

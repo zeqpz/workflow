@@ -1,6 +1,6 @@
 ---
 name: stake-engine-publish
-description: Upload a pushed commit, or a local one when the repo is private, to a Stake Engine (engine.io / studio.engine.io) game's scratch area from inside the logged-in dashboard tab, delete stale files, publish front or math, read the version list, and set the lobby tile (3:4) and cover (16:9) in the Media Editor. Use when the owner says "upload", "publish", "post this for engine", or when lobby art must change.
+description: Upload a pushed commit, or a local one when the repo is private, to a Stake Engine (engine.io / studio.engine.io) game's scratch area from inside the logged-in dashboard tab, delete stale files, publish front or math, read the version list, answer a reviewer's issues and send the game back, and set the lobby tile (3:4) and cover (16:9) in the Media Editor. Use when the owner says "upload", "publish", "post this for engine", or when lobby art must change.
 ---
 
 # Upload and publish on Engine
@@ -90,6 +90,9 @@ cleaned up; the pair was tested against a pretend Engine, the hand-written versi
 ## Checking a whole bundle in one shot
 The SHA-256 of the sorted `key md5` lines of the committed files (MD5 of the git blobs) must equal the SHA-256 of the sorted `key etag` lines from the scratch listing in the tab. Any difference means remote-only or changed files. Orleans was 775/775 equal, plus one unused `seal.webp` left in the bundle: delete it as in step 5 of Route A.
 
+**Ready made: `tools/engine_upload/bundle_sha.py`** (2026-12-24). It prints the commit's fingerprint and the snippet for the tab, which answers only `{files, sameAsGit}`. With `--since <last published commit>` it prints the list for `CFG.only`.
+Holly Haze front v10 went up that way: 4 files sent, then 1,164 of 1,164 equal. The dry run over the whole repo had crawled: raw GitHub slows down after a few hundred files (193 in the first minute, then 10 to 20 per half minute).
+
 **The scratch area may be thinner than the last version.** Broadway's front scratch held 416 files (what had changed since an old upload) while the published version had 875. Compare your tree with the LISTING, never with the last
 uploaded commit. Cheapest way: MD5 of every git blob locally, the list and one SHA-256 over it into the tab, compare there, and set `CFG.only` to the files that differ. No 200 MB dry run; 834 files went up in under 4 minutes
 with 12 at a time.
@@ -114,6 +117,8 @@ with 12 at a time.
 - **Play it like a customer before you report**: a normal spin, a spin in every new mode, a whole bonus. Work out each balance yourself (balance -
   price + win) and compare. The launcher only offers a mode that the chosen math version has, so this also proves the right math is on.
 - `<slug>.../v<N>/` opened by itself answers 403. That is the platform's rule; use the launcher.
+- **A replay on the published build**: the address fills in mode and amount but not the event. Use the bottom bar's Replay: Event ID, Amount, Play Event. Escape closes the whole launcher, not only that menu.
+- **Look twice at a brand-new version**: the first launch showed half the scenery some seconds late, the next ones whole. Judge on the second.
 
 ## Sending it to the reviewers
 **Publishing does not move the review.** After front v7 and math v2 were live, the review still pointed to v5 and v1, and "Resubmit Game" would
@@ -124,6 +129,14 @@ have sent those.
 3. Press the pink **Resubmit Game**. It is there once the round has ended; the line above it says from when. One click, no dialog (2026-12-24). If
    it ever asks to accept terms, stop: that is the owner's.
 4. Reload. Done when it reads "With Engine - Waiting for a reviewer" and the first comment carries the new version numbers.
+
+### Issues while the review is still open (Holly Haze, 2026-12-24)
+The reviewer has sent it back with remarks (tabs Conversation and Issues) and waits for you; there was no Resubmit Game button to press. Also only on the owner's word.
+1. Fix, upload, publish. Then open **Versions** on the Approval page: it must name the version you just published. Here it already did; for Coconuts it did not.
+2. **Settings > Game name** if the name changed. The field jumps back to the old name for a moment after saving: reload, then believe it. The slug stays.
+3. **Issues**: "Mark as resolved" on each. The next issue's button moves up to the same place, so read what you are about to press.
+4. "Let the reviewer know you are done" asks "What's changed?" and wants a note: one numbered line per issue, the version numbers, what did not change. Then "Send back to reviewer". The status must read "With Engine. In review."
+5. Tell the owner what the note said.
 
 ## When the tab isn't there
 If navigating to studio.engine.io is refused, the owner isn't signed in, or the tab was closed: stop and ask the owner to open the Files page signed in. Never sign in for them or work around it.
@@ -139,7 +152,7 @@ Tiles are BUILT in `/teams/<team>/games/<slug>/media/tile?media=<id>&ratio=3:4|1
 - **Background**: no text, BRIGHT (the editor auto-lightens dark ones; reviewers reject dark edges).
 - **Foreground "key item"**: a transparent PNG of ONE main character that fills the key focus box. A reviewer rejected a tile with two characters: "a single main character in the Key Focus Area on a bright background with no dark edges". A pre-shrunk foreground came out too small; use the waist-up cut and let it fill the box.
 - **Gradient colour**: set through the native value setter + `input`/`change` events, then Save. The editor flags dark colours: `#0077be` was flagged, while `#00a0e0` passed (Shark Drift tile, 2026-12-02).
-- **Title** in Stake's font: 3:4 only, and the 16:9 cover carries no text.
+- **Title** in Stake's font: 3:4 only, and the 16:9 cover carries no text. One box per line; a switch lays the guidelines over it and shows if it fits. After a rename the tile is the easiest thing to forget: save, then look at the Media page.
 - Save stores ONLY the format on screen. The background is shared between formats, and re-picking it resets the foreground's position. So save the 16:9 first, then re-pick the 3:4 background, re-place the foreground, save the tile. Clicking the 16:9 tab by ref may do nothing: navigate to `ratio=16:9` directly.
 - File inputs: build a `DataTransfer` from a fetched blob, assign `input.files`, dispatch `change`. Where the page ignores synthetic events, `import()` the studio chunk that does `PUT /api/asset/<team>/<game>/media` (grep `/_app/immutable` chunks for "api/asset") and call its export with (team, game, File, tags).
 - The Media page is lobby art only (16:9 cover, 3:4 tile). Runtime assets belong in the front bundle.
