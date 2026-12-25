@@ -29,7 +29,7 @@ Sources: engine.io Discord 2025-2026, Pixi v8 docs, research in `Documents\falls
 - **AssetPack** (`@assetpack/core`, Node >= 20): atlases, @0.5x/1x resolutions, WebP/AVIF/KTX2, mipmaps, ffmpeg audio, Spine, webfonts/MSDF, Pixi manifest. Or TexturePacker (paid) / free-tex-packer.
 - Images: WebP default (never ship PNG+WebP duplicates); KTX2/Basis (`import 'pixi.js/ktx2'`, sources ordered ktx2, basis, png) for large art to cut VRAM ~4x - test old iPhones.
 - Audio: SFX as one Howler sprite; 96-128 kbps; formats `['webm','m4a']` or m4a+mp3 (Opus on iOS inconsistent); no `blob:`/`data:` URLs for `<audio>` (Engine's CSP blocks them on every device); music `html5:true`. Audio is usually the biggest chunk.
-- Fonts: WOFF2 subset, preload, await `document.fonts` before laying out text; BitmapFont for numbers (BMFont / SnowB / AssetPack MSDF). Custom fonts avoid the "generic AI" flag.
+- Fonts: WOFF2 subset, preload, await `document.fonts` before laying out text; BitmapFont for numbers (BMFont / SnowB / AssetPack MSDF). Check a display font for empty letters (`tools/empty_glyphs.py`) and give its `@font-face` a `unicode-range`. Custom fonts avoid the "generic AI" flag.
 - Bundles: `load` (tiny loader) -> `base` -> background `bonus`; prepare-upload before each scene.
 
 ## Local dev

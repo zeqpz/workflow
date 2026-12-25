@@ -18,7 +18,7 @@ Owner: "instead of them unrealistically just getting pushed into the middle so t
 - **Cap the side offset by flight time:** `lim = .6 S (e^kT - 1)/k`. Otherwise long throws still drift fast at the apex; we saw 307 px/s before the cap and 70 px/s after.
 - **Measured:** 144 arrivals in base:225, 0 px error at every frame rate, vy = 0 at the apex, flights of 0.65-1.14 s.
 - **Hold the formation with an exact critically damped spring:** `e(t) = (e0 + (v0 + w e0)t)e^-wt`, with w = 9, solved over dt and applied on both axes. Knocks from flying halves then settle back in line. Before that, held rows spread 0.43 of a cell; after it, 0.14-0.16 of a cell, briefly.
-- **Kept on the old drop from above:**
+- **Kept on the old drop from above** (WRONG in the end: the owner had all three removed on 2026-12-24, "make sure our fruits never fall straight down"; see `juice_dojo_rework_2026-12.md`):
   - bomb waves (their own choreography);
   - rounds with Skip pressed;
   - reduced motion.
@@ -38,6 +38,8 @@ Owner: "the bonus goes way to fast like its unwatchable and obnixious also it do
 - **Rule:** cap a book-driven speed ramp in the front end, and check the LAST waves of the longest bonus, not the first.
 
 ## 3. Juice splashes as Blender liquid simulations
+(Replaced on 2026-12-22 by live particles, and the wall residue removed on the owner's word: `juice_dojo_rework_2026-12.md`, sections 1 and 2. The Blender part still holds for liquid that is filmed.)
+
 Owner: "render the splashes in blender as liquid splashes ... very dynamic and all types of different splashes ... explode and start from the fruit then leave residue on the back wall with a watery reflection".
 
 The OpenRouter photo splashes they replaced were 3-frame flipbooks per juice, 3.8 MB in total. The owner said they "don't blend well, overlap weird and don't look realistic".

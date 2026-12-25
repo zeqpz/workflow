@@ -50,6 +50,9 @@ python tools\qa_shots.py OUT js:fake_event.js 390x844   # run a snippet, then 7 
 
 It prints the page's uncaught errors. Look at the pictures too: a clean console has passed a visibly broken effect.
 
+## empty_glyphs.py - does this font really draw what it lists?
+Free display fonts often list characters without a drawing. The browser then shows nothing and does not fall back to the next font. Prints the empty ones and a `unicode-range` of the rest; `--need "0123$,.£%"` exits 1 when one is missing. Needs fontTools (brotli for .woff2).
+
 ## popout_probe.js - Engine's window sizes, headless, with numbers for what is cut off (Node + Playwright)
 Engine's Popout S (400x225) and Popout L (800x450) are a small iframe on a desktop page, so this uses plain desktop
 viewports. A phone emulation (including the Claude browser pane's `resize_window` below 768 px wide) puts the game in

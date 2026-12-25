@@ -104,6 +104,14 @@ Layers (roof, trees, lights) are often cut from the plate itself, so a fully red
 - Lettering images that load late grow a column after it was fitted. Re-fit on a `ResizeObserver` of the column. A
   `scale` fit never changes the column's own size, so this cannot loop.
 
+- **"Make it look handwritten" may mean the font you have.** A script font was sent back: "use this font ... we already have it and then edit it to look like it blends with the paper". Ink the game's own letters:
+  - Bake each letter once as brush ink (rough edge, dry strokes, the paper showing through, three versions of every digit) in its final colours. No live mask on anything that moves or counts. 260 KB for four sheets. Script: `tools/ink_letters.py` in zeqpz/gojojuic.
+  - Lay the pieces over the live text and make the text transparent: it keeps the width and a screen reader still reads it. A sign the sheets lack shows as live text in the ink's colour.
+  - Choose the digit's version, tilt and offset by its PLACE, so nothing shakes while a figure counts.
+  - Small print and headings stay live text under a tile of ink grain. A CSS mask clips to the element's box: put padding round a heading whose underline hangs out.
+- **Free display fonts have empty letters.** One listed 655 characters and drew 149; pound, yen, percent and dashes came out as nothing, and no fallback started, because the font claims to have them. `python tools/empty_glyphs.py FONT --need "0123456789$,.£€¥%"` (this
+  repo) lists them and prints the `unicode-range` for `@font-face`, so the next font fills the gaps. Test every currency.
+
 ## Style calls owners made
 - **A win ladder is one family.** Per-tier splashes in each lettering's colours (BIG red, MEGA gold, EPIC purple and
   lime) read as "way too random ... don't even match". The owner wanted every tier on TOTAL WIN's ice: "get rid of

@@ -197,6 +197,20 @@ result on a busy PC says nothing: run old and new in turn, print the load beside
 **Reduced motion and "nothing moves" checks** compare pictures of canvases. Compare only the canvases of the scene in question: another scene that lies hidden and finishes loading a few
 seconds later reads as movement.
 
+## Fourth game (Juice Dojo, a canvas slot, 2026-12-22 to 24)
+| | before | after |
+|---|---|---|
+| first picture / start plates, 10 Mbit | 3.5 / 18.9 s | 0.16 / 13.0 s |
+| first load | 19.0 MB | 10.2 MB |
+| bar at rest, style recalculations a second | 153 | 0 |
+| longest stop on the way into the two bonuses | 272 / 440 ms | 95 / 105 ms |
+
+- **The loader is in the page itself** (48 KB of pictures written into it): no request before the first picture. Its ring fills by the bytes that came in.
+- **A stop on a transition is work done in one frame.** One plane of the new place a frame, before the stroke; the torn-edge clip rehearsed as a thumbnail while the hall is quiet; the rest while the bonus card stands. If a picture is late, keep the OLD place (4 s at most): opening on
+  the wrong room for a second was seen on film and in no number.
+- **A screen warmed unseen must not take presses.** `pointer-events: none` on the parent is undone by a child that sets `auto`: the menu's tabs swallowed taps meant for the bar. Test with `elementFromPoint` over every key while it warms.
+- **A rehearsal needs a budget** and must be skipped in a tab that draws no frames.
+
 ## Name the graphics program, then leave the blur out (Mr. & Mrs. Claus, 2026-12-24)
 A DOM, CSS and canvas cluster game. Stories and the full table: `research/mrs_claus_rework_2026-12.md`. Tools: `tools/frametrace/` (its README says what each answers).
 First picture 5.6 -> 1.1 s, features screen 9.9 -> 5.5 s, longest stop in the first win 346 -> 115 ms (the last pass took off another third), in an avalanche 376 -> 55.

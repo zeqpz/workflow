@@ -83,7 +83,7 @@ cleaned up; the pair was tested against a pretend Engine, the hand-written versi
 5. `send()`: one file alone first (a refusal stops there), then six at a time, `index.html` last, then every etag of the bundle against the commit. Needs `phase: "done"`, `same == all`, no errors.
 6. Publish only on the owner's word for this build. Delete the parts afterwards.
 
-**The draft area can change under you.** A day after a good upload 246 front files and `math/index.json` were gone from the scratch area; no session here had done it, the published versions were fine. So list it afresh and compare right before every upload (`send()` stops with
+**The draft area can change under you.** A day after a good upload 246 front files and `math/index.json` were gone from the scratch area; no session here had done it, the published versions were fine (most likely Engine's clearing by age, see the end of the next section). So list it afresh and compare right before every upload (`send()` stops with
 "draft changed"), and look at the math listing too before anybody publishes math.
 
 ## Checking a whole bundle in one shot
@@ -92,6 +92,14 @@ The SHA-256 of the sorted `key md5` lines of the committed files (MD5 of the git
 **The scratch area may be thinner than the last version.** Broadway's front scratch held 416 files (what had changed since an old upload) while the published version had 875. Compare your tree with the LISTING, never with the last
 uploaded commit. Cheapest way: MD5 of every git blob locally, the list and one SHA-256 over it into the tab, compare there, and set `CFG.only` to the files that differ. No 200 MB dry run; 834 files went up in under 4 minutes
 with 12 at a time.
+
+**Engine clears old files out of the scratch area by age.** Juice Dojo, 2026-12-24: 274 files stood there where 418 had been published. The 98 missing files of the game were exactly those whose last change in git was 35 days old or more; files of
+21 days were all there. The math scratch, uploaded 36 days before, was empty. Published versions are not touched. This probably explains every "somebody deleted my draft" (nobody had). What follows from it:
+- **Never upload only your diff**, and never judge by `git diff`: the next version is made from what lies in the scratch area, so a file that was cleared is missing from the game. Compare the whole commit with the listing (the dry run does).
+- The dry run's `changed` is then A + M **+ cleared files** (133 = 25 + 10 + 98). Prove the extra ones before you call it normal: list them with `git log -1 --format=%cs -- <file>`; all old = cleared, a mix = something else, stop and look.
+- **Never publish a part you did not just compare.** An emptied math scratch must not be published: publish `front` alone, and upload math whole before the next math version.
+- Before the publish call run the whole-bundle check above in the SAME script and publish only if it is equal. Return booleans and counts, no hashes.
+- A `TypeError: Failed to fetch` says nothing about what was done. Read the version list first, then repeat; a second publish would make a second version. `const`s of one tab call may be gone in the next: recompute them or keep them on `window`.
 
 ## Playing a version from the dashboard
 - In a narrow browser pane, Play Game is hidden by the layout. Navigate to the launcher directly: `.../files?launch=true&team=<team>&game=<slug>&currency=USD&language=en&deviceType=desktop|mobile&balance=1000000000&social=false&math=<M>&front=<N>&checklist=false&replay=false&amount=1000000`.

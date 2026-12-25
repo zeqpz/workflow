@@ -89,6 +89,10 @@ Do not polish the flattened picture. Expect the owner to widen the order while y
 - A bug the owner sees and your checks do not means the check plays too politely. Reproduce it first, make it a script that fails, then fix it.
 - An owner may drop a whole point of a review ("ignore the character part but make the background feel like the character"). Then the background needs a character's care: acts, answers to the game, somebody in it.
 - Show a picture of the running game when asked how it goes, and at each finished part. Words about art settle nothing.
+- **"It still does X" is nearly always true, on a path you did not open.** Search every branch that can show the thing: skip, turbo, reduced motion, resume, replay, the bonus, its bomb, the intro cards, the how-to box, menus. Then delete the old code, do not switch it off.
+- **"Use ours" means the same thing, not something in its spirit.** A bar repainted to suit the game had scored 9 of 10 and was thrown out for the other game's bar as it stands. Measure text against text: "equal" was wrong once because columns had been compared.
+- **A high score does not outrank one sentence.** Wet wall stains, two rounds of work, were gone the day they were seen. Write a removal into the brief as a rule, with the date and the words, so that no stream brings it back.
+- A sentence with "and also" holds several orders. List them, tick them off one by one, and answer each in the report.
 
 ## 7. One PC, several agents (what went wrong in one night)
 - **One lock for every heavy program.** The Chrome driver and Blender take the same lock file (`locked.py`). Agents wait in line; for flat things pick a way that needs neither (numpy relief).

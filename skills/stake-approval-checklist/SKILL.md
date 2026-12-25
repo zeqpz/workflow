@@ -91,6 +91,13 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
   each file exists. Log responses >= 400 and page errors in the capture. A stale stylesheet fallback was a 404 the
   eye could not see.
 
+- **Is the test looking at the game?** A helper that clicked the opening screen away once, too early on a busy PC, let whole sweeps run behind it and pass. Make sure the screen is gone before the first check.
+- **Measure what is drawn**: a figure's drawn place, not its anchor; text that stands still in three looks running, not text on its way in or out.
+- **A random spin in a test may draw a bonus of several minutes.** Use a fixed book, or start afresh when the round runs long.
+- **Tools move the mouse.** Taking a picture in the middle of a touch can send a stray `pointermove`. Take it before or after.
+- **Skip, hammered**: a flurry of presses in a bonus must not lose a wave's win figure or run on into the next waves.
+- **Every currency on every lettered screen**: a display font can draw a pound sign, a yen or a dash as nothing (`tools/empty_glyphs.py`).
+
 ## Rules / info screen
 - [ ] Per-mode RTP and max win, paytable, feature explanations, jurisdiction disclaimer.
 - [ ] Paylines/clusters identifiable; per-line amounts shown individually.

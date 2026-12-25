@@ -5,7 +5,7 @@ description: Choose and build slot-game animation (symbol land/idle/win, charact
 
 # Slot animation pipeline
 
-Sources: engine.io Discord (#frontend-sdk-discussion, community-help 2025-2026), Esoteric spine-pixi docs, Pixi v8 docs, our Blender->live-rig pipeline in fallslotsga, the High Peaks visual pass (research/visual_overhaul_2026-11.md), the Juice Dojo polish pass (research/juice_dojo_polish_2026-12.md: tossed-in entrances, bonus pacing, Blender liquid splashes, real sound), the Slay Ride rework (research/slayride_rework_2026-12.md: hands, four-plane scenes, takes).
+Sources: engine.io Discord (#frontend-sdk-discussion, community-help 2025-2026), Esoteric spine-pixi docs, Pixi v8 docs, our Blender->live-rig pipeline in fallslotsga, the High Peaks visual pass (research/visual_overhaul_2026-11.md), the Juice Dojo polish pass (research/juice_dojo_polish_2026-12.md: tossed-in entrances, bonus pacing, Blender liquid splashes, real sound), the Slay Ride rework (research/slayride_rework_2026-12.md: hands, four-plane scenes, takes), the Juice Dojo rework (research/juice_dojo_rework_2026-12.md: the player's own cut, rolling paper, live glints, particle juice, a lens).
 
 ## Pick the technique (best perf/quality first)
 1. **Spine 4.2** (`@esotericsoftware/spine-pixi-v8@~4.2`; pixi-spine is ARCHIVED Feb 2026). Industry default for symbols/characters; json/skel + atlas + webp. Editor major.minor must match the runtime (web-sdk pins 4.2; 4.3 exports break it). Spine Pro for meshes.
@@ -134,6 +134,41 @@ An owner said "the character still doesn't blend" twice before these were all tr
 - Cap the side offset by flight time (`.6 S (e^kT - 1)/k`), or long throws arrive still sliding (307 -> 70 px/s).
 - Hold the formation with an exact critically damped spring on both axes (`e(t) = (e0 + (v0 + w e0)t)e^-wt`, w = 9), so knocks settle back in line.
 - Check it with a path overlay drawn by a pre-script: every arc must end on its own cell.
+- **Every way in must use it.** Bomb waves, skipped waves and reduced motion had kept the old drop from above, and the owner found it: "we still have old code of them falling straight down". A skipped throw is a short throw, not another movement.
+- **Out as well as in**: let go, the pieces part like a fan, each eased into a sideways speed of its own (outer columns wider), or they fall in columns.
+- Test it from the running game: where each piece is first seen (under the frame) and how far it goes sideways on its way out, in every kind of wave (`tools/qa/hand_check.py --part bomb` in zeqpz/gojojuic).
+
+## The player's own hand in a round that is already settled (Juice Dojo, 2026-12-24)
+"Add it where you have a chance to swipe it on phone or click it on pc ... if you dont click it automatically does it for you". Code: `game/hand.js` there.
+- The round holds just before the event and asks; a stroke answers at once, else it goes on by itself (1.5 s, 0.9 in a fast bonus, half in turbo, 0.6 once the player has let it pass three times). **No waiting in a replay, in autoplay or while skipping.**
+- The stroke chooses the moment and the direction, never the result. Say so in the rules, and test that the payout still equals the book. A piece the round still needs is never spent early: the stroke counts for its turn. One struck a moment too soon counts too.
+- Hint: a finger on touch, a mouse on a computer, by the last pointer used. Half clear, grey, a small tapping movement, first two rounds with something to do, then never again. Take an icon with a clear licence (Fluent Emoji: MIT) and keep the licence file beside it.
+- Presses on the bar, cards and menus are not strokes. Listen on the document and leave those out by `closest()`.
+
+## Skip
+- **One press skips one thing** (this wave, this card, this finale). A flag that lives until the round ends skips a whole bonus, because a bonus is one round. Clear it at every event and count presses less than about 280 ms apart as one.
+- **Skipped is not hidden**: every win amount still shows, about 0.6 s, on a clock that ignores the game's speed. Keep two clocks: one for the show (turbo, skip and slow motion change it), one for what a person must read or answer.
+- The same two clocks for reduced motion: no movement, but the same words and figures.
+
+## Paper that rolls open and shut
+- **One clock writes the paper's edge and both rods in the same frame** (one CSS variable, `requestAnimationFrame`). As separate CSS transitions the paper ran late and stuck out past the rods.
+- Opening, cap a slow frame at 50 ms so that it never jumps; closing runs on its own time, not on the round's speed, and only when it is shut does it leave.
+- Words must stand inside the rods, not inside the paper's box. Measure the text against the rods at every size with the longest amounts, and break the line before you shrink it.
+- Test by the value that drives it (it only grows, then only shrinks), not by rectangles: a landing bounce reads as going back. `tools/qa/scroll_check.py` there.
+
+## Painted sparkles that should live
+- Take the painted ones out first: close the gold over them with gold from beside them, its grain included; trace the outline by hand where a star lay on it.
+- Cut the edge anew: one smooth line, darker towards the turning side, a soft shadow on the room behind. That is what "blend the edges better" meant.
+- Live glints: two or three at a time, each time another spot of a hand-picked list on the metal, open fast, flicker once, die slowly, a wide soft bloom behind. Only transform and opacity (Web Animations). More and larger while a win comes in, fewer on phones, none with
+  reduced motion or behind a menu. They stay where they are: a sheen that travels gets removed.
+- Do not keep state in names HTML elements already have (`dir`, `title`, `hidden`, `lang`): `box.dir = -1` came back as an empty string and the glints stood on the wrong side.
+
+## A lens over a canvas game: motion blur, glow, depth
+- **Motion blur is an average, not a trail**: draw each fast body several times along the path it really covers while the shutter is open (.82 of a 60th of a second), its turn included, in equal shares, into its own patch of one sheet, then stamp the patch. 11 copies, 3 on phones.
+  The shutter runs on game time, so slow motion is sharp. Never smear figures.
+- **Glow**: shrink the frame, keep only what is bright or burning (white weighs little), soften at three widths, add as light. On phones only while something flashes.
+- **Depth**: bake a slight blur into the room (about 1 px near, 2.6 px far at 1200x675) and push only small lamps. The room's best drawing stays sharp: the owner asked for the dragon pillars back in focus.
+- One governor watches the average frame time and steps copies and glow down quickly, up slowly.
 
 ## A board of real things (Broadway on Nashville, 2026-12-23; takes and scores in zeqpz/broadway `docs/rework/log/fx.md`)
 Each line beat other takes, 9 or 10 of 10 against 3 to 6 for what was there before.
@@ -175,6 +210,9 @@ Each line beat other takes, 9 or 10 of 10 against 3 to 6 for what was there befo
 - Check the LAST waves of the longest bonus, not the first.
 
 ## Liquid FX rendered in Blender (Juice Dojo splashes and wall residue, 2026-12)
+- **Later the same month live particles beat these films, 9 to 4** (same round, filmed side by side): particles joined by breaking links, lit as one surface on the GPU, go where the blade went, tear and land on things. 3,600 on a desktop, 1,300 on a phone, 0.4 to 3.4 ms a frame
+  (`game/liquid.js` in zeqpz/gojojuic). Use films where there is no WebGL 2 or the camera never sees the liquid land. Do not mix the two: a film that turns into particles is two liquids.
+- **The wall residue below was removed** ("get rid of the splash thats on the wall"). Ask before building anything that stays on the board's background.
 - Photo flipbooks of splashes (3 frames) looked pasted on. What the owner wanted: Mantaflow FLIP liquid at real scale, bursting out of the fruit.
 - **Render:** Cycles GPU, orthographic front camera, transparent film, motion blur. Material: glossy IOR 1.34 over random-walk subsurface.
 - **Frames:** 12 frames of the first 0.18 s; frame 0 is the juice still in the fruit.
