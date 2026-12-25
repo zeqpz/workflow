@@ -46,6 +46,21 @@ Sources: engine.io Discord (#rgs-docs-discussion, #frontend-sdk-discussion, 2025
 - Docs moved to https://studio.engine.io/docs/rgs ; replay requirements: https://stake-engine.com/docs/approval-guidelines/game-replay-requirements
 - **`updateTumbleWin` is the spin's running win, not the round's.** In a bonus add it to the round's total as the spin began. Do not take the total from the last `setTotalWin`: when a feature plays on after it, that already holds part of the spin.
 
+## A boost mode is a switch, and it touches everything that knows the price
+- It stays on until it is switched off, by the menu or by a sign beside the bar. A new visit starts with it off.
+- While it is on, BET says what a spin really costs ("BET 1.6x  $1.60"). Autoplay, the balance check, the bet cap (`maxBet` of THAT mode) and the
+  "not enough balance" text use the same price. Take it from one function: `priceOf(mode)` = bet x `costMultiplier` from authenticate.
+- Wins are multiples of the BET, not of the price. Say so on the rules page.
+- Resume and replay show the mode's name, and a resumed round keeps its own mode and bet.
+- If `gameModes` doesn't list the mode, show no switch and no line about it. Then front and math can be published in either order.
+- Check by hand on the live launcher: balance before - 1.60 + win = balance after; then buy a bonus with the boost on: it costs the buy price.
+
+## The figure called WIN
+- One name for one thing: TOTAL WIN from the moment a bonus opens until it is over, and it holds what the opening spin paid.
+- It never goes down, never passes its end, and before the first spin it is a zero in the wallet's own currency (ours said USD in a yuan wallet).
+- Automate it: end WIN = payout x bet, balance = start - price + payout, WIN never drops inside a round; for random books, both buys, resumes and
+  replays, in every mode.
+
 ## Resume
 On a mid-round refresh authenticate returns the open round: replay or restart that event and RESTORE ITS BET AMOUNT (not defaultBetLevel). 0x rounds are already settled - nothing to resume. A round staked at an amount that's no longer a level still resumes: add it to the ladder for that round.
 

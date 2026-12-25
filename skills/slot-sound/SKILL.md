@@ -1,13 +1,13 @@
 ---
 name: slot-sound
-description: Plan, make, place and check the sound of an HTML5 slot by measurement - hunting silent, late and wrong-material moments in recorded replays, landings by weight and material, a living room bed that never loops, tuning clips to the music's key, loudness targets per group, ducking and a limiter, phone speakers, decoded-memory savings, and what only ears can settle. Use when a slot's sound is thin, repetitive, machine-gun like, late against the picture, out of key or synthetic, when new effects or ambience are added, or before handing a mix to the owner.
+description: Plan, make, place and check the sound of an HTML5 slot by measurement - one agreed list of names, hunting silent, late and wrong-material moments in recorded replays, landings by weight and material, effects by physical modelling, a living room bed that never loops, tuning clips to the music's key, loudness targets per group, ducking and a limiter, music that comes back after a big win, phone speakers, decoded-memory savings, and what only ears can settle. Use when a slot's sound is thin, repetitive, machine-gun like, late against the picture, silent after a win, out of key or synthetic, when new effects or ambience are added, or before handing a mix to the owner.
 ---
 
 # Slot sound, checked with instruments
 
-Learned on Broadway on Nashville (zeqpz/broadway, 2026-12-23; `frontend/bed.js`, `tools/broadway/v4/sound/`, `tools/sfx/bar/`). **Nobody had judged it by ear when this was
-written**: every number below is measured, none says that it sounds good. Always hand the owner the list in section 7.
-Generating effects and music, and the synthetic tell: the sound part of `slot-animation-pipeline`.
+Learned on Broadway on Nashville (zeqpz/broadway, 2026-12-23; `frontend/bed.js`, `tools/broadway/v4/sound/`, `tools/sfx/bar/`) and on Coconuts (2026-12-23: 95 cues, 187 takes, three beds, a new
+engine; sections 2, 4, 5 and 8). **Nobody had judged either by ear when this was written**: every number below is measured, none says that it sounds good. Always hand the owner the list in section 11.
+Generated takes and music: the sound part of `slot-animation-pipeline`.
 
 ## 1. Record the game first
 Play six or seven replays (losing, small, 30x, Encore-like feature, each bonus) and log every contact the page draws beside every sound that starts. Make a table: moment | seen | heard | offset.
@@ -19,17 +19,53 @@ What it showed there:
 - **Out of key**: the breaking pluck was an E flat over music in D and A.
 After: every contact within about 11 ms in the middle, 0 repeats in 1,218.
 
-## 2. One source of truth for weight
+## 2. One list of names, before anybody starts
+One table: who calls it | name | the moment it is SEEN. Every stream calls `sfx(name, vol, rate, pan)` from the first day, and a name without a file is silent, so the sound stream fills the list while the others animate.
+- Call at contact, not at the start of the move. `pan` comes from where it happens on screen.
+- A wish goes into the log as a name. Never put a second sound on something that has one.
+- A wrong name, volume or pan is silence, never an exception in somebody's animation.
+
+## 3. One source of truth for weight
 Take the weight the animation bounces the tile by. Heavier is lower and louder; only the heavy ones move the stage. Two landings closer than 17 ms are one; a material is heard at most
 every 90 ms, any landing every 34. In turbo widen both and go 3 dB down. The order and pick come from the round's own dice, so a replay sounds the same.
 Break sounds by what the thing was made of. Notes climb the scale of the music.
 
-## 3. A bed that never loops
+## 4. Making effects without recordings
+Beeps and filtered noise are the synthetic tell. Build a sound from what makes it (numpy + scipy, 48 kHz, chance seeded by the name, so a rebuild gives the same bytes):
+
+| part | what it is |
+|---|---|
+| strike | a body as a bank of damped modes, each with its own decay, hit by a contact pulse (longer = softer) plus the scrape of the contact |
+| water | a cloud of bubbles, each ringing at about 3.26 / radius (m) Hz: big = low. Let only one in five rise in pitch; more of them chirp |
+| shaped noise | surf, wind, breath, cloth, fire: carved in time AND frequency |
+| crackle | sparse random pops with a heavy-tailed loudness: fire, foam, gravel |
+| voice | harmonics of a moving pitch through moving formants, breath through the same mouth |
+| string | a plucked string through a small wooden body |
+| place | a few early dark reflections; no hall outdoors |
+
+A hit needs three parts: contact, body, and what falls after it. The contact must reach 13 to 19 kHz: glass and coins that ended at 9 sounded muffled on paper. Tuned sounds use only notes that lie in the scale of EVERY
+piece of music (measure the keys by chroma).
+
+## 5. Measuring a clip
+| check | limit that worked |
+|---|---|
+| attack, time to 10 % of the peak | 5 ms; swells are marked as such and left out |
+| peak | -1.5 dBFS in the file |
+| two members of one family | cosine of their log-mel pictures at most .85. Three of eight landings were .86 to .88 alike before |
+| weight of a hit | some energy under 200 Hz: a knock with .9 % there had no weight, one with 72 % was a drum |
+| sharpness | energy above 2.5 kHz: a tick with half of it there pricks when it plays on every bet step |
+| a loop's seam | the step at the join no bigger than the usual step, level within .5 dB on both sides |
+
+Likeness is crude (two different broad noises score .8): look at the pictures too.
+
+## 6. A bed that never loops
 Two stems of talk, played in passes of random length from a random point, each laid over the last for 1.7 s with equal power. Chance events every 2 to 9 s, never the same twice. Things the
 picture shows make their own sound at their own place: cars panned and pitched from the traffic model, a shell when it opens, the bartender's bell. The bed hushes for a chance and lifts for a win.
 A crowd slowed down wails: its whistles become wavering lines near 2 kHz. Press them down; keep movement at 2 to 8 Hz, where syllables are.
+Cheap width for a plain loop: one mono file played twice, left and right, from different places and 1.7 % apart in speed. Half the memory of stereo, and the pair repeats after half an hour. Beds belong to the effects slider: with the
+music off you are still on a beach.
 
-## 4. Levels (loudest 100 ms as played, before the player's slider)
+## 7. Levels (loudest 100 ms as played, before the player's slider)
 | group | LUFS | note |
 |---|---|---|
 | music, base game | -28 | cues levelled alike on file (-14, true peak under -1) |
@@ -40,18 +76,30 @@ A crowd slowed down wails: its whistles become wavering lines near 2 kHz. Press 
 
 Chain: effects and music each on its own bus | duck on the music 3 to 11 dB, back within a second, a bigger duck never lifted by a smaller one | limiter at -6 dB | ceiling at -1.4 dB.
 Cross cues with equal power, not in straight lines. Fade a sting that the next one ends; cutting it clicks.
+Ducking that measured well in Coconuts, music / bed: small win -3 / -4 dB, 10x -7.5 / -4, trigger -20 / -10; down in 70 to 140 ms, up in 500 to 1100.
 
-## 5. Phones, tabs and clocks
+## 8. The engine: late, lost and silent
+- **Measure where each clip starts in the DECODED file.** Decoders leave padding in front. A search for the sync tick reached into the first clip, and every effect came 54 ms late with its attack cut off. The files were perfect; only a
+  recording of the running engine showed it.
+- **A sting lies over the loop.** The loop stops, remembers its place and comes back under the sting's end. A sting that replaces the loop is why a game goes silent after a big win.
+- Music crosses over while the world changes, not after the transition: a gap around a bonus is heard at once.
+- Turn a loop round 150 ms after its start and its end, inside a copied tail, clear of the decoder's silence.
+- Cap one kind of sound (nine landings at once, each softer than the last) and vary the pitch a hair, except for tuned sounds.
+- **Record the engine**, not only the files: a worklet before the speakers, in headless Chrome, through a big win and a whole bonus. Fail on a peak over -0.3 dBFS, on 100 ms under -60 dBFS, on music that is not back 5 s after the end, and on a
+  name in the code without a sound. Look at the level picture for longer dips (ours sat at -45 for a second after a trigger). At 100 % processor load, timings of 10 to 20 ms mean nothing.
+
+## 9. Phones, tabs and clocks
 - A phone speaker carries next to nothing under 300 Hz. Knocks that lived under 200 lost 14 to 26 dB: give each a short dry contact on top.
 - A hidden tab stops the sound clock within a second and starts nothing.
 - What is heard comes 50 to 60 ms after it was sent (`outputLatency`, far more on Bluetooth). A crowd nodding to the beat must count from what is heard.
 - Muted means nothing is started, not that it plays at zero.
+- A phone call interrupts the audio context: resume on the next touch, and test it by stopping the context from outside.
 
-## 6. Memory
+## 10. Memory
 Decoded audio is what counts: 44.5 -> 31.2 MB on desktop (the bed adds 4.5, 6.3 with the roof's) and 13.9 -> 9.9 on phones (plus 0.7 to 1.2) by leaving out clips nothing plays, keeping only base and intro music decoded, loading the bonus's bed when the bonus is won and
-dropping it afterwards. Grep the sound table for names nobody calls before adding files.
+dropping it afterwards. Grep the sound table for names nobody calls before adding files. Decoding at 32 kHz on phones takes another third off.
 
-## 7. Say what ears must settle
+## 11. Say what ears must settle
 Does the talk sound like people or a texture; is the whistle a person; do the climbing notes charm or tire after a hundred spins; is the bed felt or missed; headphones, a real phone, Bluetooth. And name what
 deserves a real recording: bar talk, car horns, a two-finger whistle, a beer tap, banknotes.
 

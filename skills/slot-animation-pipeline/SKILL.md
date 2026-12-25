@@ -67,6 +67,33 @@ Hand-keying every part of every symbol is what produces stiff, samey motion. One
 - **Acting tied to play**: the character's contact starts the effect (an ember lands, then the fire starts). Give the effect a gate that waits for
   the contact up to the act's own length; measured gap 2-12 ms instead of 100-390.
 
+## One owner per symbol: why symbols get stuck on the board
+"Icons get stuck in blur, new icons just overlap the old ones" (Coconuts, in a published build). A gust that follows a landing woke symbols
+that were already falling away, because the next spin was pressed within half a second. The idle act replaced their exit clip, the exit's "am I
+still the current clip?" test said no, and nobody removed them: 94 left behind in 24 rounds.
+- **Mark a symbol `away`** on its way in or out. Idle acts, gusts, knocks and nudges from neighbours skip it.
+- **An exit holds on to the symbol's LIFE, not to its clip.** Keep two counters: one per clip started, one per life in the pool. Removal checks
+  only the second.
+- Old symbols leave the grid the moment a new board is asked for, not when their exit ends.
+- **Sweep after every landing**: anything drawn that the grid does not own goes back to the pool. It costs nothing and hides no result.
+- Test it the way people play: press the next spin 0-700 ms after each round in steps of 90 ms, normal and rapid, and with Skip in the
+  middle; then count what is drawn against the grid, and look for symbols still blurred, hidden or out of place.
+
+## A quiet board, landings by material (Coconuts, 2026-12-23)
+- At rest, at most four symbols awake, never two neighbours, one act each and then a rest; one gust crosses every 9-16 s. Thirty loops at once
+  scored 4 ("motion for its own sake") and skinned 30 meshes a frame. A resting symbol costs nothing.
+- Heavy pieces arrive first and shake their neighbours; flowers fall with the rest and are caught by the air for the last quarter.
+- Every material lands its own way (slops over, slaps flat, bounces twice, skids and glints, rocks, sways), and the floor answers in the
+  world's stuff: sand, water, ash.
+- A win clip never turns a symbol edge-on: for two frames the winning cell was empty. Keep at least a third of the width.
+- Light behind a win is the same low light for every symbol. Lit in the symbol's own colour, the glass and the limes disappeared.
+- Say where a number comes from: the amount stands on a plank, the cells' values fly over and add up to xN, then the product (9 of 10).
+
+## Win screens that belong to the place
+Rays over a dimmed game (3) and coins raining from the top (5) lost to: the tide coming in as coins (BIG), an avalanche that knocks and piles
+up (MEGA), evening with fireworks over the sea (EPIC), one giant golden coconut (MAX). The maximum win goes straight to its own screen: as the
+fourth rung it came after twelve seconds. The figure is always on top and never passes its end; a tap ends the count, a second tap closes.
+
 ## A character standing in a scene, not on it
 An owner said "the character still doesn't blend" twice before these were all true:
 - **Exposure first**: tint the character to the scene's light. Read the colour of the ground where the character stands (after the page's own dim overlay) and match the character's ground and body tint to it, per scene; ease it when the scene changes.
@@ -176,7 +203,7 @@ Each line beat other takes, 9 or 10 of 10 against 3 to 6 for what was there befo
 - Check that the re-rendered whole-fruit frames match the shipped ones (alpha identical, small RGB difference).
 
 ## Sound effects that don't sound synthetic
-(Planning, placing, levelling and checking a whole game's sound: `slot-sound`.)
+(Planning, making, placing, levelling and checking a whole game's sound: `slot-sound`.)
 - Generated takes at 24 kHz have nothing above about 12 kHz: they sound muffled, and an exciter only fakes the top end.
 - Regenerate from recordings of real sources at 44.1 kHz and layer heavy hits from real instruments (multiplier hit: taiko + bronze bell + crash).
 - Check it with numbers: energy above 12 kHz, peaks around -1.5 dBFS, no missing files. Then listen.

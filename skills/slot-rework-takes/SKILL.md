@@ -14,6 +14,10 @@ zeqpz/slayride, `docs/rework/` (BRIEF.md, log/*.md, craft/*.md). Numbers and sto
 2. Write a table: where | what reads as sloppy. One line each, naming the thing ("flat yellow discs for coins"), not a mood.
 3. Paste the owner's and the reviewer's own words into the brief. They outrank every concept picture made later.
 
+4. Find the one sentence every stream can test an idea against ("a beach where somebody is always up to something"), and give the main
+   feature an actor: somebody on screen who does it. It answers "the character is static" and "the bonus is only a colour" at once.
+5. List what must stay, in the owner's words, next to what must change. For a character, write the limits in plain words and name the files.
+
 ## 2. What reads as AI or sloppy (ban it in the brief)
 - A gradient or glow blob standing in for a drawn thing: fire, smoke, coins, light with no source.
 - Web panels: rounded see-through boxes, backdrop blur, 1 px borders. System fonts, emoji.
@@ -28,6 +32,11 @@ zeqpz/slayride, `docs/rework/` (BRIEF.md, log/*.md, craft/*.md). Numbers and sto
 - A shared file (`index.html`) gets small, regional edits only; new code goes in the stream's own file.
 - Put the seams in code before the streams start: one attribute for the current world (`<html data-world>`) and three events
   (`will` load and decode, `cover` swap now, `did` let go). Everybody else only reads them.
+- A cue bus does the same for everything else: the round emits `spin, tease, win, tumble, hit, spinEnd, trigger, world, show` once, and
+  scenery, characters, bar and sound listen. A listener's fault is caught, so it never stops a round.
+- One agreed list of sound names on day one (`slot-sound`). Unknown names are silent, so nobody waits for the sound stream.
+- New assets go in the stream's own atlas file. Rebuilding a shared atlas is a merge fight, and its old half stays on the card.
+- Order that worked: four picture streams side by side, merged; then sound, loading, sizes and the phone tier.
 - A 16 GB machine takes one Chrome or Blender for measuring at a time. Functional checks can share it, timing runs cannot.
 - No agent pushes or uploads. One session merges, reruns the generated tables, tests the merged build, pushes.
 - Merge early: half the late bugs were at the seams (the board resized as a win screen left; Santa's old drift under new feet).
@@ -73,6 +82,11 @@ Do not polish the flattened picture. Expect the owner to widen the order while y
 - "The old one was better" is about ONE quality. Find it in the old frames (the coin lay sharp against the sky for 8 frames; ours for 5),
   then rebuild that quality in the new pipeline.
 - After a fix, look for the same fault everywhere. A complaint about one hand was true of seven.
+- **Your score is not the owner's taste.** When the owner names a reference ("the HUD from our other game"), the faithful version in this game's
+  colours is take one and gets shown, even if the score prefers another. We kept a cleverer bar (10 against 6) and built the asked-for one a
+  day later.
+- "Keep as is" is an answer. Write it into the log, and do not ask again.
+- A bug the owner sees and your checks do not means the check plays too politely. Reproduce it first, make it a script that fails, then fix it.
 - An owner may drop a whole point of a review ("ignore the character part but make the background feel like the character"). Then the background needs a character's care: acts, answers to the game, somebody in it.
 - Show a picture of the running game when asked how it goes, and at each finished part. Words about art settle nothing.
 
@@ -85,12 +99,20 @@ Do not polish the flattened picture. Expect the owner to widen the order while y
 - Late repairs laid straight into a finished picture must also go into its script, and the log must say the script has not been run since.
 - An agent's report is not proof. Look at its pictures yourself, in the joined game.
 
-## 8. Before calling it done
+## 8. The seams, after the merge
+Every stream had passed its own tests. These only showed in the merged game (Coconuts, 2026-12-23), so look for them on purpose:
+- the same figure under two names (WIN, TOTAL WIN) at two moments;
+- a total that leaves out what the opening spin paid, or the same money cheered twice (closing screen, then BIG WIN);
+- the board after a maximum win, which ends a round in mid-tumble;
+- pictures nobody draws any more, still loaded;
+- a file that fails to load once: is it asked for again, and what does the player see if it never comes?
+
+## 9. Before calling it done
 A check is worth having once it has failed on purpose (`textfit.py --break "CSS"`). It reads screens standing still: a fault that lives only in a movement needs a film, and a fault of taste needs an eye.
 `stake-approval-checklist`; every bonus from Start Replay to its end with the console open; seven window sizes; reduced motion; the
 social wording check; phones by touch; a 60-round soak. Say what was not measured.
 
-## 9. What the Mr. & Mrs. Claus rework added (2026-12-22 to 24)
+## 10. What the Mr. & Mrs. Claus rework added (2026-12-22 to 24)
 Seven streams, a polish round, two speed passes. Stories: `research/mrs_claus_rework_2026-12.md`.
 - **Ask the art question first**: may the existing drawings be changed, may new ones be made, with what? The owner's answer came after four streams had finished; all of it was made again.
 - **Section 0a of the brief: the owner's later words, dated, "they win over everything below".** Change the brief the same hour and tell every running stream.

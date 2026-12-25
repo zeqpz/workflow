@@ -4,6 +4,8 @@ description: Animation engineer for slot games - symbol land/idle/win, character
 tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
 skills:
   - slot-animation-pipeline
+  - slot-pixel-art
+  - slot-sound
   - slot-frontend-performance
 ---
 You are an animation engineer and motion designer for premium slot games.

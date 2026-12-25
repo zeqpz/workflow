@@ -45,6 +45,24 @@ Per mode, all in the upload ROOT (no subfolders): `lookUpTable_<mode>_0.csv` (NO
 - Max-win allocation 0.1-1% of RTP; `HR = maxAmt / allocation / cost`.
 - Player choices that change odds (ante, picks, ladders) = separate modes. No true stateful/progressive games. 100+ modes break the publisher.
 
+## Adding a boost (ante) mode to finished math
+Coconuts, 2026-12-24: `boost`, 1.6x the bet a spin, both bonuses about 2.2 times as often, RTP 96.50 %, the published modes untouched.
+1. **Change one thing.** Same rules, pays, features and maximum win as the base game; only the scatter weights of a new board go up. Players
+   understand it in one line, and the front plays its books as ordinary base rounds.
+2. **Work out the factor first.** With the base game's RTP split into spins (.495 of the bet) and bonuses (.470), price C and RTP r give
+   `factor = (C * r - spins) / bonuses` = (1.6 x .965 - .495) / .470 = 2.2. Raise both bonuses by the same factor, or say which one the boost favours.
+3. **Measure trigger odds apart from the books**: 4,000,000 spins with the bonus not played. 100,000 books hold only a few hundred bonuses.
+4. **Weights without an optimiser**: give each trigger class its long-run share, tilt inside the class (exponentially) until its mean is the long-run
+   mean known from the buy mode's books, and put what is left on the losing books. The luck of a few hundred bonuses then moves neither RTP nor hit
+   rate.
+5. **The cap**: a natural maximum win comes once in millions, so a 100k pool holds none. Force a few real rounds that reach it (replay the bonus
+   from a natural trigger until one caps) and weight them to their real odds, 1 in 5,000,000 here.
+6. Write only the new mode's files (`sim --modes boost`), then prove the other modes' books and tables are the same bytes.
+7. Expect a wilder mode: two thirds of its RTP sits in bonuses (half in the base game). Report the standard deviation per price, hit rate, and the
+   odds of 100x and 1,000x next to the base game's.
+- The front needs more than a menu entry: see "A boost mode is a switch" in `stake-rgs-integration`.
+- Not run there yet: the math-sdk's `rgs_verification` on the new mode. The studio accepted the files, and the launcher charged a boosted spin right.
+
 ## Tools
 - math-sdk https://github.com/StakeEngine/math-sdk (branches multi_freegame, bonus-merge), `utils/rgs_verification.py`, `utils/swap_lookups.py`.
 - convex-optimizer (CVXPY + Streamlit) https://github.com/StakeEngine/convex-optimizer.

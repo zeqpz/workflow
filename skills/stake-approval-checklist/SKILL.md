@@ -49,6 +49,12 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 ## Don't ship this (real bugs players/reviewers reported, Aug-Nov 2026)
 - [ ] Spin spam / turbo toggled mid-round never queues extra `/play` calls; one round in flight max.
 - [ ] Spin = slam-stop (second press stops reels); keyboard (space) gated on game state - never starts an unstoppable autospin after a bonus.
+- [ ] No symbol is ever left behind or stays blurred: press the next spin 0-700 ms after each round, normal, rapid and with Skip, then count what is
+      drawn against the grid (Coconuts shipped this bug: 94 left behind in 24 rounds).
+- [ ] The win figure has one name from the trigger to the closing screen, includes what the opening spin paid, never goes down, and the same money is
+      not cheered twice (TOTAL WIN, then BIG WIN).
+- [ ] After a maximum win, which ends a round in mid-tumble, the board stands whole again.
+- [ ] A file lost on the way is asked for again; if it never comes the player reads a message instead of an endless bar.
 - [ ] No invisible overlay/tooltip/div swallowing or passing through clicks; bet +/- never starts spins.
 - [ ] Bet display shows the TOTAL cost per spin incl. ante/enhanced modes; ante stays on after features.
 - [ ] No "$" or money words on stake.us/social; GC/SC bet controls tested separately.
@@ -88,6 +94,9 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 ## Rules / info screen
 - [ ] Per-mode RTP and max win, paytable, feature explanations, jurisdiction disclaimer.
 - [ ] Paylines/clusters identifiable; per-line amounts shown individually.
+- [ ] A page that shows every button of the bar as it looks there and says what it does, next to the paytable and the rules.
+- [ ] Every text of every screen fits: a script opens all screens at all sizes in USD, XGC (social words) and CNY (ten-digit balance, highest bet) and
+      fails on text that is cut, covered, outside its box or under 9 px (7.5 at 400x225).
 
 ## Art & animation quality (most common rejections)
 Dashboard rejection text quotes reviewers: players would place "1-2 bets before losing interest", "generic AI assets (standard fonts, gradients, emoji icons, border effects)", missing bonus features. "Poor animations" in practice means: every symbol needs its OWN land + win animation, the mascot must animate smoothly (low-fps idles get "Character animation is low framerate"), the background must not be fully static ("too static"), and bonuses must not all play the same. Resubmit needs a 3-day wait and is scored from scratch; a re-rate can be requested immediately.
@@ -101,6 +110,8 @@ Dashboard rejection text quotes reviewers: players would place "1-2 bets before 
 - [ ] The character has varied acts tied into play (it starts the effect), not one idle loop; hands anatomically right in every act: digits
       counted, the right hand on the right arm, no bending fingers, in every outfit.
 - [ ] Entering a bonus changes everything: frame, cells, scenery, bar tone, character, sound. Then play it to the end and check it all changes back.
+      In a reviewer's words: "a real visual transformation, frame, background, buttons, everything, not just a color shift or a glow effect".
+- [ ] The character has a part in the feature, "not just react visually to events happening around it": it throws, lights or opens what the round needs.
 - [ ] Secondary screens (rules, bonus menu, replay card, error card, first cards) are at the board's level of finish.
 - [ ] 60 fps on a mid phone; no hitches at spin start / big win / bonus entry (see slot-frontend-performance skill).
 
@@ -114,6 +125,7 @@ Dashboard rejection text quotes reviewers: players would place "1-2 bets before 
 - Community pre-check: `npx stake-preflight ./build --math ./math` (third-party - read its source before running).
 - 16:9 cover required (since Sep 14 2026). Since Oct 2 2026 only 3-star games appear in New Releases and the Slots/Burst lists, ordered by your team's 30-day Insights rank; a released game can't be re-rated. ~7.7/9 reviewer score has earned 3 stars.
 - Engine Network (operators, 5% rev share) opened Oct 14 2026; operators build tiles from your uploaded media.
+- **Before Resubmit Game: the review's Versions panel must point to the new front AND math.** Publishing doesn't move it (`stake-engine-publish`).
 - Upload front + math to scratch, verify, owner presses Publish. Submit approval with tile/cover art. Reply in your thread to set "awaiting".
 
 ## Found in our own build before a reviewer did (Mr. & Mrs. Claus, 2026-12-24)

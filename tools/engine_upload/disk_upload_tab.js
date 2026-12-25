@@ -5,7 +5,8 @@
      await __disk.have()      [[key, etag], ...] of what is there now: save it as LISTING.json for disk_pack.py --have
      __disk.input()           puts a file input of our own on the page; fill it with the browser tool's file_upload (never click it), once a part, and
      await __disk.take()      after each file: "part 1 of 3: ok"
-     await __disk.send()      uploads, index.html last, waits up to 38 s; call __disk.state() until phase is "done"
+     await __disk.compare()   where the browser tool hides etags: instead of have(), once all parts are in. Counts and names, no etags
+     await __disk.send()      uploads what differs, index.html last, waits up to 38 s; call __disk.state() until phase is "done"
      __disk.clear()           takes the input away again
 
    Nothing it returns holds a presigned URL. send() stops with "draft changed" when the bundle is not what have() saw: list it again then.
@@ -35,15 +36,21 @@
       for (const [key, size, md5] of head.send) { parts.push({ key, size, md5, bytes: buf.slice(o, o + size) }); o += size; }
       got.add(k); return o === buf.byteLength ? `part ${k + 1} of ${CFG.shas.length}: ok` : "its length is wrong";
     },
+    async compare() {
+      if (!head || got.size !== CFG.shas.length) return `not all here: ${got.size} of ${CFG.shas.length} parts`;
+      const now = new Map(seen = await list()), differ = head.all.filter(r => now.get(r[0]) !== r[2]).map(r => r[0]), ours = new Set(head.all.map(r => r[0])), extra = [...now.keys()].filter(k => !ours.has(k));
+      return JSON.stringify({ all: head.all.length, same: head.all.length - differ.length, differ: differ.length, names: differ.slice(0, 40), extra: extra.length, extraNames: extra.slice(0, 40) });
+    },
     state: () => JSON.stringify(S),
     async send() {
       if (S.phase === "up") return JSON.stringify(S);
       if (got.size !== CFG.shas.length || parts.length !== CFG.files) return `not all here: ${got.size} of ${CFG.shas.length} parts, ${parts.length} of ${CFG.files} files`;
-      if (!seen) return "run have() first";
-      Object.assign(S, { phase: "up", done: 0, of: parts.length, errors: [] });
+      if (!seen) return "run have() or compare() first";
+      const there = new Map(seen), todo = parts.filter(p => there.get(p.key) !== p.md5);
+      Object.assign(S, { phase: "up", done: 0, of: todo.length, errors: [] });
       (async () => {
         if (JSON.stringify(await list()) !== JSON.stringify(seen)) { S.phase = "draft changed"; return; }
-        const last = parts.filter(p => /index\.html$/.test(p.key)), q = parts.filter(p => !last.includes(p));   // (index.html last: a half-done draft still opens)
+        const last = todo.filter(p => /index\.html$/.test(p.key)), q = todo.filter(p => !last.includes(p));   // (index.html last: a half-done draft still opens)
         if (q.length) await one(q.shift());   // one alone first: a refusal stops here, not after 300 files
         if (!S.errors.length) await Promise.all(Array.from({ length: CFG.workers }, async () => { while (q.length) await one(q.shift()); }));
         if (!S.errors.length) for (const p of last) await one(p);

@@ -70,6 +70,9 @@ Claude in Chrome's JS tool will not return a presigned URL: the result reads `[B
 Shark Drift front v2 (one 860 KB `index.html`, private repo) went up this way: PUT 200, etag equal to the local MD5, v2 published.
 
 ## Route D: a whole build from a local commit, repo private or not pushed (`disk_pack.py` + `disk_upload_tab.js`)
+**A finished build that is not in git** (Vite's `dist`): `disk_pack.py - <dir> --folder dist`, and `python tools/private_words.py --files` over the build first. Coconuts' 124 files went up the same way in two packs.
+**Claude in Chrome hides etags** (Route C), so the list of step 1 can't be saved there. Then pack everything without `--have`, `take()` all parts, and `await __disk.compare()`: it answers with counts and names only, and `send()` leaves out what is
+already the same. Its `extra` are files that are not in this build: see Route A step 5.
 Mr. & Mrs. Claus went up this way (its source repo belongs to somebody else and must not be pushed): 86 files, 5.6 MB in about 30 s, nothing left the tab. The two scripts in `tools/engine_upload/` are that route
 cleaned up; the pair was tested against a pretend Engine, the hand-written version on the real one.
 1. Files page, signed in. Set `team` and `game` in `disk_upload_tab.js`, run it, `await __disk.have()`, save the answer as `have.json` in a folder of the working directory (the file tool refuses the temp scratchpad).
@@ -99,10 +102,27 @@ with 12 at a time.
 - The owner may be clicking in the same Chrome while you check: if the game moves on by itself (e.g. Game Info opens), that is probably them. Don't fight it.
 - Go back to the plain `/files` page before uploading again: the launch URL answers "Forbidden".
 
+- **Play it like a customer before you report**: a normal spin, a spin in every new mode, a whole bonus. Work out each balance yourself (balance -
+  price + win) and compare. The launcher only offers a mode that the chosen math version has, so this also proves the right math is on.
+- `<slug>.../v<N>/` opened by itself answers 403. That is the platform's rule; use the launcher.
+
+## Sending it to the reviewers
+**Publishing does not move the review.** After front v7 and math v2 were live, the review still pointed to v5 and v1, and "Resubmit Game" would
+have sent those.
+1. Only on the owner's words for THIS build. Resubmitting "clears the ratings, checklist and conversation, and starts a fresh review".
+2. `/teams/<team>/games/<slug>/approval/thread` -> **Versions** (top right): set Front Version and Math Version to the new ones. Each change shows
+   up at once in the activity list ("changed request to version 7 front").
+3. Press the pink **Resubmit Game**. It is there once the round has ended; the line above it says from when. One click, no dialog (2026-12-24). If
+   it ever asks to accept terms, stop: that is the owner's.
+4. Reload. Done when it reads "With Engine - Waiting for a reviewer" and the first comment carries the new version numbers.
+
 ## When the tab isn't there
 If navigating to studio.engine.io is refused, the owner isn't signed in, or the tab was closed: stop and ask the owner to open the Files page signed in. Never sign in for them or work around it.
 - The Claude app's browser pane has its own cookies: it usually lands on "Sign in to Engine" even when the owner's Chrome is signed in. Signing in there (terms boxes, OAuth) is the owner's to do.
 - Claude in Chrome says "not connected" and `list_connected_browsers` returns `[]`: the extension is signed out, on another account, or reconnecting. Ask the owner to click the Claude icon in Chrome and sign in with the app's account; it came back a few minutes later (2026-12-03). Retry, don't loop.
+- **A tab that sleeps.** A tab behind another one, or on a machine short of memory, is slowed or dropped by Chrome and comes back under a NEW tab id:
+  screenshots and calls time out though the click or upload worked. Check by data (hash, list, version), never by repeating the action. Open a
+  fresh tab, and wait for about 3 GB of free memory before playing the launcher.
 - Check the sign-in from the tab before any step: `fetch('/api/teams/<team>/games/<slug>/versions')` answers 200 when signed in, 401 when not. The pane's sign-in can lapse overnight (signed in on 2026-12-01, signed out again on 2026-12-02), and "I'm signed in" may mean the owner's own Chrome. Ask which one. A pane with no tab answers JS calls with "No preview is open": navigate first.
 
 ## Lobby art (Media Editor)
@@ -118,6 +138,6 @@ Tiles are BUILT in `/teams/<team>/games/<slug>/media/tile?media=<id>&ratio=3:4|1
 
 ## After publishing, report
 - The version number, how many files went up and how many were verified, and any stale files deleted.
-- That it is not approved yet. One of our sessions reported (2026-12-24, on another game) that the Approval page's "Versions" can still point to the OLD front and math after a publish: tell the owner to look there before
-  pressing Resubmit Game.
+- Which versions the review points to, and whether it was resubmitted.
+- That it is not approved yet. The Approval page's "Versions" can still point to the OLD front and math (see "Sending it to the reviewers"): tell the owner to look there before pressing Resubmit Game.
 - What still needs a real device (see `slot-ios-webkit-memory`).

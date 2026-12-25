@@ -104,7 +104,7 @@ python tools\art_guard.py rework/worlds --base <commit before the rework> --repo
 ```
 
 ## engine_upload/disk_pack.py + disk_upload_tab.js - a whole build from a local commit (Route D)
-For a repo that is private or must not be pushed. The first packs what Engine still needs into parts under 9 MB, the second checks and uploads them from the logged-in tab. Steps: the `stake-engine-publish` skill.
+For a repo that is private or must not be pushed. The first packs what Engine still needs into parts under 9 MB, the second checks and uploads them from the logged-in tab. `--folder` takes a finished build that is not in git. Steps: the `stake-engine-publish` skill.
 
 ## cdp.slot() - n browsers for the whole PC
 `cdp.slot("chrome", 2)` before you open a browser, `cdp.slot("blender", 1)` before a render: agents and other sessions wait their turn by themselves. A place left by a process that died is taken over.

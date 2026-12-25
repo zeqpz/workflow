@@ -231,3 +231,32 @@ a small picture in place of the whole word for its blur (other programs). The pr
 - An emulated phone on a 165 Hz screen serves 165 refreshes a second: 4x CPU looks worse than a real 60 Hz phone.
 - Screen off (Windows log, Kernel-Power 506 / 507) = throw the numbers away.
 - When it is not proven, write "not proven". That sentence led to every fault above.
+
+## Coconuts (PixiJS 8, pixel art, 2026-12): more motion for less work
+Medians of 3 interleaved runs: main thread at rest 385 -> 240 ms/s, in a big win 373 -> 262; on an imitated slow phone the time in frames over
+25 ms in a big win 47 % -> 13 %. What changed (the parts were not timed one by one):
+- **Symbols rest.** At most four of thirty are awake (`slot-animation-pipeline`); before, 30 skinned meshes moved every frame.
+- **Drawn once, moved by the compositor.** The bar is rastered once; a change of world only eases colours and opacity. Menus lie on one
+  blurred still.
+- **One-byte sprites coloured in the shader** (`slot-pixel-art`): three lights for the price of one page.
+- **Soft light in four tiny passes** over the finished picture, none while no light is on. No live filter anywhere.
+- **Look for the atlas nobody draws from any more.** After the new scenery went in, 8.5 MB of old backdrops stayed on the card.
+- What stayed heavy: the feature hit, 73 % late on the slow phone (94 % before).
+
+### Loading
+- **The first picture needs no file.** Letters, style and a small script of the studio ident inside `index.html`, and a stylesheet that does not
+  hold up the first paint: first letter 0.88 -> 0.19 s at 20 Mbps.
+- **Ask again.** One lost answer left the loading bar standing for ever. Every game file is asked for up to four times, with growing pauses
+  (Pixi: `loadOptions = { strategy: "retry", retryCount: 3 }`), then a message to tap. Test it: lose every file once; lose one for good.
+- A world's atlas that never arrives must not hold a round: after 4 s at most the round goes on without it.
+- **Throttle at the socket** (`tools/frametrace/slowlink.py`). The browser's own throttle misses what Pixi fetches in its worker (.02 MB of pictures
+  counted instead of .26), so loads look fast.
+- Traps on Windows: `localhost` tries IPv6 first (about .25 s per connection, use `127.0.0.1`); short sleeps round up to 15.6 ms; Python's stock
+  HTTP server refuses the sixth waiting connection and the page hangs now and then (`request_queue_size = 128`).
+
+### Fair timing on a busy machine
+- A build or a film running next door turned 6 s of loading into 13. Throw such a set away.
+- Turn about, old first then new first, medians, and the same book. A shorter pass of 3 runs had p95 12.5 -> 18.1, the longer one of 6 runs
+  15.1 -> 12.3: that p95 was noise, so claim neither.
+- Compare round LENGTH too (within 6 %), and count display objects after passes 1-4 of the same rounds: the number may not grow.
+- Measure a build from its own folder and port. Another session rebuilding the shared `dist` mid-run spoils it without a word.
