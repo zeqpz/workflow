@@ -71,6 +71,7 @@ Shark Drift front v2 (one 860 KB `index.html`, private repo) went up this way: P
 
 ## Route D: a whole build from a local commit, repo private or not pushed (`disk_pack.py` + `disk_upload_tab.js`)
 **A finished build that is not in git** (Vite's `dist`): `disk_pack.py - <dir> --folder dist`, and `python tools/private_words.py --files` over the build first. Coconuts' 124 files went up the same way in two packs.
+Folder files go up as they lie: a text file with Windows line ends has another MD5 than its git blob, so it counts as changed against an upload made from a commit. Stay with one way per game.
 **Claude in Chrome hides etags** (Route C), so the list of step 1 can't be saved there. Then pack everything without `--have`, `take()` all parts, and `await __disk.compare()`: it answers with counts and names only, and `send()` leaves out what is
 already the same. Its `extra` are files that are not in this build: see Route A step 5.
 Mr. & Mrs. Claus went up this way (its source repo belongs to somebody else and must not be pushed): 86 files, 5.6 MB in about 30 s, nothing left the tab. The two scripts in `tools/engine_upload/` are that route
