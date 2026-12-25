@@ -108,6 +108,39 @@ An owner said "the character still doesn't blend" twice before these were all tr
 - Hold the formation with an exact critically damped spring on both axes (`e(t) = (e0 + (v0 + w e0)t)e^-wt`, w = 9), so knocks settle back in line.
 - Check it with a path overlay drawn by a pre-script: every arc must end on its own cell.
 
+## A board of real things (Broadway on Nashville, 2026-12-23; takes and scores in zeqpz/broadway `docs/rework/log/fx.md`)
+Each line beat other takes, 9 or 10 of 10 against 3 to 6 for what was there before.
+- **Motion blur by speed.** Smear each symbol along its fall at three lengths (1.8 / 3.8 / 6.4 tenths of an icon), cross-fade by the speed measured between two pictures, draw the sharp one only at rest.
+  The longest smear is the last picture before contact. Smear under a half-strength sharp symbol reads as a double exposure. Phones: the shortest smear only.
+- **Bodies by material** (weight, bounce, squash, rock). The horseshoe clanks and rolls on its curve, a record rings round its rim, the pick teeters. Only soft or living things play a squashing
+  landing clip: iron that squashes is rubber. Columns land bottom first, at least 34 ms apart; the board's knock follows the weight. Read the round 250 ms after the last contact.
+- **Leave by material**: people tear like posters, records crack into wedges, iron snaps in lumps, the chicken goes to crumbs. Pieces cut from the symbol's own drawing, placed by time since the
+  break and the round's dice, so any frame rate and any replay shows the same.
+- **Glow is lamp light behind the drawing**: the symbol's own silhouette spread three ways (core, middle, wide), added BEHIND it. Losers go solid, cool and dark, never see-through. Light on a frame is worked
+  out against the frame's own picture, so wood brightens and ink stays black; a plain soft layer over it is milk. Nothing blinks; it breathes over 2.4 to 7 s.
+- **Win time follows worth**: under one bet about 1 s, to five 1.3, to twenty 1.7, above that 2.2 and up. A 0.40 win used to hold the board as long as a 32.00 one.
+- **A line through a cluster only joins cells that touch** (furthest cell first with the fewest turns, short branches for the rest). It leapt over losing symbols before. Test on thousands of made-up clusters.
+- **Values sit on top**: a tag of metal at the cell's lower edge in front of the symbol, large when the cell is empty. Under the symbol the figure is covered exactly where it stands.
+- **The count-up is a counter**: a wheel per digit, slow wheels sharp, fast ones smeared, the carry handed on from the right. Turning each wheel over the last tenth of its own value showed 69.7 on the way to 60.00.
+- **Big win**: one canvas, one clock. The plate drops in on chains, each tier's sign falls on it as the figure passes the mark and knocks the last one away. Coins fly BEHIND the plate and never in the middle column.
+  Symbols raining over the screen say nothing about money (3 of 10).
+- **A follow-spot on a spring** picks the symbols a feature changes: starts far off, overshoots, swings back, locks; each symbol turns as the light reaches it. It shows which and why without a word.
+- **Idle in phrases**: one symbol does its own small thing, nearly half the time a friend answers two cells away, then 1.5 to 7 s of rest. Every symbol on its own random clock is noise. A neon letter drops out one loop in six.
+
+## When the background is the character (same game: "make the background feel like the character")
+- **A person with a shift**: twelve acts for the bartender. Six are her work, dealt from a shuffled deck with uneven rests; five answer the game (win, big win, feature, bonus, now and then a loss). A spin is a
+  look at the board laid over whatever she does. Cut short, she blends in 0.24 s from where she is and what she held falls behind the counter. Arms by two-bone IK in depth, hands ten rigid drawings. 1571 frames = 92 KB.
+- **Traffic is a driver model**: each keeps its gap to the car ahead and to the light; queues form and clear by themselves; never one of the last four vehicles. Two baked drags cross-faded by speed.
+- **People on springs**: every joint pulls toward the moment's pose, so nothing is ever cut away from. They nod on the music's real beat, each with a lag of their own.
+- **The change to a bonus is a ride, not a fade**: the lift's gate comes down across the bar while its lights go, floors pass, the gate goes up on the roof. No black picture at all (the first take was black for 0.7 s: 7 of 10,
+  the kept one 10). One press goes straight on, turbo plays it 1.65 times as fast, a slow line waits in the lit car, and the next round waits for the ride back.
+- Two bonuses are two nights with their own drawings, light and crowd, not one picture tinted.
+
+## Rig faults to look for in every win clip
+- **Hats sliding off their own outline** (white torn on one side, thick black on the other): a bone's reach faded out at the edge of the art. The outline and the empty space beside a part must go where the part goes.
+- **A jump where clips meet**: every idle, landing and win starts and ends on the rest pose. Measure it: mean difference of last and first picture against the rest pose, under 2 of 255 (faulty ones had 7 to 10).
+- A symbol that never rests (neon) has no rest pose: let the win's light grow out of the idle's and settle back.
+
 ## Speed ramps from the book: cap them in the front end
 - A per-wave `pace` that climbs (+0.025 a wave), times a bonus multiplier, with gravity scaling as pace², put a 50-wave frenzy at 1.7x speed and 2.9x gravity by wave 22. Every throw lasted about half a second.
 - The owner called it "unwatchable" and reported the throws as missing. They were there, just too fast to see.
@@ -143,6 +176,7 @@ An owner said "the character still doesn't blend" twice before these were all tr
 - Check that the re-rendered whole-fruit frames match the shipped ones (alpha identical, small RGB difference).
 
 ## Sound effects that don't sound synthetic
+(Planning, placing, levelling and checking a whole game's sound: `slot-sound`.)
 - Generated takes at 24 kHz have nothing above about 12 kHz: they sound muffled, and an exciter only fakes the top end.
 - Regenerate from recordings of real sources at 44.1 kHz and layer heavy hits from real instruments (multiplier hit: taiko + bronze bell + crash).
 - Check it with numbers: energy above 12 kHz, peaks around -1.5 dBFS, no missing files. Then listen.

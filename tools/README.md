@@ -75,6 +75,17 @@ Runs inside the logged-in `studio.engine.io/teams/<team>/games/<slug>/files` tab
 MD5-diffs every file against the scratch listing, uploads what differs and verifies it. Set `CFG.team/game/repo/commit`
 and `partsToDo`, dry-run first. Steps, stale-file deletion, publish and lobby art: the `stake-engine-publish` skill.
 
+## private_words.py - before pushing a public repo
+Looks inside every file version a push would publish, not only the last one, for this computer's user folder name and any `--word` you add, in plain text, UTF-16 and the compressed notes of PNGs. Prints file names, never the
+words; ends with 1 when it finds something.
+
+```
+python tools\private_words.py origin/main..HEAD
+python tools\private_words.py --files art\*.png --fix-png      # takes the notes out, pixels stay byte for byte
+```
+
+It found 39 rendered pictures whose "File" note held the full path of the Blender file, after a search through the text files had come up empty.
+
 ## stake_upload.py - Engine uploads from disk (Route B: unpushed work, math books too big for GitHub)
 See the `stake-engine-publish` skill. Set `STAKE_TEAM`, `STAKE_GAME`, `STAKE_FRONT`, `STAKE_MATH`. It never sees your
 login: the presigned URLs are minted in your logged-in dashboard tab. Claude in Chrome won't hand a presigned URL back

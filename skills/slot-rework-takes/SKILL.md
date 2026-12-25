@@ -31,6 +31,10 @@ zeqpz/slayride, `docs/rework/` (BRIEF.md, log/*.md, craft/*.md). Numbers and sto
 - A 16 GB machine takes one Chrome or Blender for measuring at a time. Functional checks can share it, timing runs cannot.
 - No agent pushes or uploads. One session merges, reruns the generated tables, tests the merged build, pushes.
 - Merge early: half the late bugs were at the seams (the board resized as a win screen left; Santa's old drift under new feet).
+- Give the measured place of every fixed thing (frame, bar, sign, buttons, counter: x, y, w, h) in the brief, or two streams put things in the same spot.
+- A shared tool (a painter, a light) has ONE owner who commits it first; the others import it. A merge conflict in it is settled by taking the owner's version whole.
+- **Judge overlaps and speed only on the joined build.** A picture from one stream's branch still shows the other streams' old work: a "sign cut by the frame" there was long fixed.
+- **Taking out old markup needs a check of every id the scripts ask for** against the page as it was. The bonus menu's commit had silently removed the studio ident and the replay window.
 
 ## 4. One element: the loop
 1. One line: what must this say to the player? ("this whole column is now xN")
@@ -42,6 +46,10 @@ zeqpz/slayride, `docs/rework/` (BRIEF.md, log/*.md, craft/*.md). Numbers and sto
 
 Where takes paid off: a refusal before the bang (two tugs on a cracker beat one long pull, 9 to 6), one chain of cause and effect (the
 number is the hammer), and exits by material (fur, glass, gold, paper) instead of one shatter for all.
+
+### A second round: "it lacks detail, it looks pixelated"
+The first rework can be the cause: a pass that flattened every painting for unity took the grain, shine and soft shade with it. Compare what ships with the masters first, then follow `slot-painted-detail`.
+Do not polish the flattened picture. Expect the owner to widen the order while you work ("Rebuild the normal scene with more detail too"): add a stream, do not stretch one.
 
 ## 5. Prompts that worked
 **Worker brief** (fill the brackets):
@@ -65,7 +73,19 @@ number is the hammer), and exits by material (fur, glass, gold, paper) instead o
 - "The old one was better" is about ONE quality. Find it in the old frames (the coin lay sharp against the sky for 8 frames; ours for 5),
   then rebuild that quality in the new pipeline.
 - After a fix, look for the same fault everywhere. A complaint about one hand was true of seven.
+- An owner may drop a whole point of a review ("ignore the character part but make the background feel like the character"). Then the background needs a character's care: acts, answers to the game, somebody in it.
+- Show a picture of the running game when asked how it goes, and at each finished part. Words about art settle nothing.
 
-## 7. Before calling it done
+## 7. One PC, several agents (what went wrong in one night)
+- **One lock for every heavy program.** The Chrome driver and Blender take the same lock file (`locked.py`). Agents wait in line; for flat things pick a way that needs neither (numpy relief).
+- **A nearly full disk is dangerous.** Memory pressure grows the page file; the disk hit 0 twice and pictures being saved can be cut short. Look at free disk and memory before each long job and wait below a limit. Git's own
+  housekeeping can write a second copy of a large repository (`git config gc.auto 0` for the night). Verify with `git fsck --connectivity-only` afterwards.
+- **Windows refuses to overwrite a file somebody has open** (Errno 22): write to a temporary name, then replace, with a few tries.
+- **A stopped comparison leaves its Chrome behind.** Stop only what you started, by process id; other sessions' browsers look the same.
+- Late repairs laid straight into a finished picture must also go into its script, and the log must say the script has not been run since.
+- An agent's report is not proof. Look at its pictures yourself, in the joined game.
+
+## 8. Before calling it done
+A check is worth having once it has failed on purpose (`textfit.py --break "CSS"`). It reads screens standing still: a fault that lives only in a movement needs a film, and a fault of taste needs an eye.
 `stake-approval-checklist`; every bonus from Start Replay to its end with the console open; seven window sizes; reduced motion; the
 social wording check; phones by touch; a 60-round soak. Say what was not measured.

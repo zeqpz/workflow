@@ -13,6 +13,8 @@ Engine has no API key: it trusts only the logged-in browser session. So everythi
 - The commit is pushed and the working tree is clean (`git rev-parse HEAD origin/main` equal, `git status --short` empty). The tab reads GitHub, not your disk.
 - Route A needs a PUBLIC repo: the tab fetches raw GitHub without a login. A private game repo (Shark Drift's) goes by Route B or C.
 - Is there anything new at all? Before "publish the new math/front", compare your local MD5s with the scratch etags in the tab and return only `sameAsLocal` booleans. On 2026-12-03, "publish the new math" turned out to be nothing: all 9 math files equalled the published v1, so there was nothing to publish. Say so rather than republishing.
+- Private words: `python tools/private_words.py origin/<branch>..HEAD` before pushing a public repo. Blender puts the user folder into every PNG. If an earlier commit of the same push holds one, push one fresh commit with the
+  final files instead (`git commit-tree HEAD^{tree} -p <last pushed>`), since every version in between goes public too.
 - The tab must be signed in. A browser pane that has never opened the studio lands on "Sign in to Engine": stop and ask the owner to sign in there. Never sign in, tick the terms boxes or run the OAuth flow yourself.
 - Don't guess the slug: `/teams/<team>/games` lists every game as a link `/teams/<team>/games/<slug>` (High Peaks is `high-peaks`, not the repo's name). A game repo's copy of the script may still carry a placeholder slug, and may live at `tools/engine/` instead of `tools/engine_upload/`.
 - Test pages (`*_test.html`) are not part of the game: check `CFG.skip` covers every one the repo has.
@@ -70,8 +72,13 @@ Shark Drift front v2 (one 860 KB `index.html`, private repo) went up this way: P
 ## Checking a whole bundle in one shot
 The SHA-256 of the sorted `key md5` lines of the committed files (MD5 of the git blobs) must equal the SHA-256 of the sorted `key etag` lines from the scratch listing in the tab. Any difference means remote-only or changed files. Orleans was 775/775 equal, plus one unused `seal.webp` left in the bundle: delete it as in step 5 of Route A.
 
+**The scratch area may be thinner than the last version.** Broadway's front scratch held 416 files (what had changed since an old upload) while the published version had 875. Compare your tree with the LISTING, never with the last
+uploaded commit. Cheapest way: MD5 of every git blob locally, the list and one SHA-256 over it into the tab, compare there, and set `CFG.only` to the files that differ. No 200 MB dry run; 834 files went up in under 4 minutes
+with 12 at a time.
+
 ## Playing a version from the dashboard
 - In a narrow browser pane, Play Game is hidden by the layout. Navigate to the launcher directly: `.../files?launch=true&team=<team>&game=<slug>&currency=USD&language=en&deviceType=desktop|mobile&balance=1000000000&social=false&math=<M>&front=<N>&checklist=false&replay=false&amount=1000000`.
+- The launcher's phone mode still passes `device=desktop` to the game (seen 2026-12-23): it shows the size, not your light phone version. Test that one on your own server or a real phone.
 - Read the iframe's src (`/<slug>/v<N>/`) to confirm which front version it serves.
 - Engine's own splash shows for ~20 s first.
 - The launcher's bottom bar has **Screen**: Desktop 1200x675, Laptop 1024x576, Popout S 400x225, Popout L 800x450, and Mobile L/M/S. The game's iframe takes exactly that size (Popout S = a 400x225 iframe on a desktop page, not a phone). Check the reviewers' sizes there on the published build.
@@ -97,5 +104,6 @@ Tiles are BUILT in `/teams/<team>/games/<slug>/media/tile?media=<id>&ratio=3:4|1
 
 ## After publishing, report
 - The version number, how many files went up and how many were verified, and any stale files deleted.
-- That it is not approved yet.
+- That it is not approved yet. One of our sessions reported (2026-12-24, on another game) that the Approval page's "Versions" can still point to the OLD front and math after a publish: tell the owner to look there before
+  pressing Resubmit Game.
 - What still needs a real device (see `slot-ios-webkit-memory`).

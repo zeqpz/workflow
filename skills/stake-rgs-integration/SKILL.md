@@ -44,6 +44,7 @@ Sources: engine.io Discord (#rgs-docs-discussion, #frontend-sdk-discussion, 2025
   - Every way it ends goes through one `stopAuto()`: Auto pressed, Spin between rounds, out of balance, a failed round. It retires the loop at once and gives back plain Spin at any level the balance covers. Spin between autoplay rounds stops the run and starts no round of its own.
 - No supported way to persist player picks for resume/replay - encode choices as separate modes.
 - Docs moved to https://studio.engine.io/docs/rgs ; replay requirements: https://stake-engine.com/docs/approval-guidelines/game-replay-requirements
+- **`updateTumbleWin` is the spin's running win, not the round's.** In a bonus add it to the round's total as the spin began. Do not take the total from the last `setTotalWin`: when a feature plays on after it, that already holds part of the spin.
 
 ## Resume
 On a mid-round refresh authenticate returns the open round: replay or restart that event and RESTORE ITS BET AMOUNT (not defaultBetLevel). 0x rounds are already settled - nothing to resume. A round staked at an amount that's no longer a level still resumes: add it to the ladder for that round.

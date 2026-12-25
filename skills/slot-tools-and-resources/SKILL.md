@@ -41,10 +41,17 @@ Compiled from the engine.io Discord (2025-04 to 2026-11) and web research; detai
 - AssetPack https://pixijs.io/assetpack/ ; TexturePacker (paid); free-tex-packer; BMFont / SnowB for bitmap fonts.
 - Howler https://github.com/goldfire/howler.js
 - Blender (4.2 here) for pre-rendered/rigged art -> our live-rig pipeline in fallslotsga `tools/fall/`.
+- agent-sprite-forge https://github.com/0x0funky/agent-sprite-forge (MIT, about 7,100 stars on 2026-12-24): agent skills for 2D maps, painted backgrounds, parallax and sprites. We read its background guides
+  (a sharp still plate with masked motion; ask what a place is for, its two or three materials, what is only found there, before painting). Not installed; most of its routes call paid image or video models.
+- Our painters, all numpy/OpenCV, no downloads: zeqpz/broadway, branch `rework/2026-12-23`, `tools/broadway/v5/` (`paint.py`, `frame/relief.py`, `symbols/kit.py`, `roof/town.py`). How to use them: `slot-painted-detail`.
 
 ## Profiling / QA
 - Chrome DevTools Performance + `chrome://inspect` (Android), Safari Web Inspector (iOS).
 - Spector.js https://github.com/BabylonJS/Spector.js (draw calls); PixiJS Devtools https://github.com/pixijs/devtools
+- Checks worth copying from zeqpz/broadway (branch `rework/2026-12-23`, `tools/broadway/`; standard library CDP + headless Chrome): `v4/hud/textfit.py` (24 screens at six sizes, names every cut, overlapping or tiny text and
+  ends with 1), `qa/e2e.py` (replays, live, buys, features, resume, max win: amount, end state and a WIN that never falls), `v4/fx/perf.py` (two builds in turn), `v4/fx/warm_race.py`, `qa/locked.py` (one Chrome or Blender at a time),
+  `v4/roof/stage.py` (photograph any scene at any size).
+- `tools/private_words.py` (this repo): finds the user folder name or any given word in every file version a push would publish, PNG notes included.
 - BrowserStack for device coverage (used by studios); Stake Dev Tool multi-resolution view.
 
 ## Reference games

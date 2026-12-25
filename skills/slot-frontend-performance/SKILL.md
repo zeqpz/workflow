@@ -164,3 +164,35 @@ Tools, all in zeqpz/slayride `tools/slayride/qa/`: `slowlink.py` (serves two bui
 - **What stayed out of reach**: p95 under 24 ms at 4x CPU (37-45 ms). No single large piece was left, only drawing less.
 - The price of no hitches is time before START (a replay's card came 1.6 s later on a first visit). Spend it while nothing moves, and say so.
 - **iPhone model**: SNOWED IN 587 -> 334 MB, by one density of each picture, one full-screen layer at a time and releasing title art after use.
+
+## Third game (Broadway on Nashville, 2026-12-23/24): a living room that costs less than the still one
+Code and logs: zeqpz/broadway, `docs/rework/log/speed.md`, `fx.md`, `room.md`; tools `tools/broadway/v4/fx/perf.py`, `qa/load_profile.py`.
+
+| base 88, 1600x900, old and new in turn | old | new |
+|---|---|---|
+| main thread per frame, the drop / a win of seven / break and refill | 9.1 / 9.7 / 9.7 ms | 3.7 / 2.7 / 3.8 ms |
+| time spent in late frames | 8.2 / 14.8 / 6.6 % | 0 |
+| first big win of a session, longest stops | 224, 255, 115 ms | none over 35 |
+
+- **A `box-shadow` with blur on a fade is redrawn at every step**: 45-220 ms each in the graphics process, just as the scatters landed. Bake it as ONE picture that snaps on.
+  A nine-slice and a fade each had to build a program of their own first (70-80 ms).
+- **`createImageBitmap` with a resize scales on the calling thread** (50-150 ms a plane). Do it in a worker and pass the bitmap back.
+- **A tiny test draw does not warm a picture.** Chrome uploads a copy the size of the draw: 4x4 px warms 4x4 px. Lay each picture whole on a canvas of its own, one every 60 ms.
+- **Prepare what this round will show**: the bonus's scene while the board is still being dealt, only the win signs this win reaches, one piece every 90 ms.
+- **Thirty blended CSS layers cost 118 ms of main thread a second with everything frozen.** One black canvas with every lamp and beam on it, screened over the room once, replaced
+  them. The whole room (traffic, bartender, guests, lights) is 0.6-0.7 ms of script a frame.
+- **A rehearsal must let go of what it borrowed.** The faint first showing of the big win shared the real one's canvas; a win that opened at its last step came up without sign and
+  figures. Ask "has the real one started?" before each step AND right before taking the canvas. Test it by opening the real thing at the first, a middle and the last step and in
+  each faint frame (`warm_race.py`): the old build failed one of six.
+- **Springs need small steps.** On one slow frame the springs of a neck and a hat ran away and threw the head out of the picture. Split a long frame into small steps, and start again
+  from rest if a value ever leaves its range.
+- **`long-animation-frame` names the script; when it names none, the time is the graphics process.** Take a trace (`gpu`, `cc`, `devtools.timeline`), then play the same round with one
+  style rule off at a time.
+
+**When to measure.** At 80-90 % processor load the same checks failed for the old and the new build alike, the old one more often (up to 164 ms). At 15-25 % both passed 16 of 16. A single red
+result on a busy PC says nothing: run old and new in turn, print the load beside each run, and repeat on a quiet machine before calling it slower or faster.
+
+**Count downloads at the server.** The page's own resource list misses what workers fetch.
+
+**Reduced motion and "nothing moves" checks** compare pictures of canvases. Compare only the canvases of the scene in question: another scene that lies hidden and finishes loading a few
+seconds later reads as movement.

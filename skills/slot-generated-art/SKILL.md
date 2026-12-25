@@ -9,6 +9,8 @@ Learned on Slay Ride (zeqpz/slayride, 2026-12-17, ~$14 of images). The working c
 `tools/slayride/orgen.py` (jobs), `install_win_art.py` (keying, lengthening, papers), `install_boxes.py` (banner),
 `sky_normal.py` (sky swap with registration), `hand_font.py` (handwriting font), `install_wood_frames.py` (frames).
 
+**No budget, or the art "lacks detail"?** First see whether a later pass flattened paintings you already own: `slot-painted-detail`.
+
 ## Rule 0: never stretch
 Owners notice a stretched picture at once ("we should never stretch the resolution of the image or sizing").
 - Generate each picture at the shape it is shown at, then only key, crop, pad with transparency and scale DOWN by one
@@ -119,6 +121,8 @@ Layers (roof, trees, lights) are often cut from the plate itself, so a fully red
 ## Installing and QA
 - **Locked files on Windows:** a file the local server is serving can refuse a write (Errno 22). Write
   `path + ".tmp"`, then `os.replace` with a few retries. The same goes for a big `index.html` edited by script.
+- **Pictures carry notes.** Blender writes the .blend's full path, user folder and all, into each PNG; other tools log prompts and paths. Before a push:
+  `python tools/private_words.py origin/main..HEAD` (this repo); `--files ... --fix-png` cleans without touching a pixel.
 - **Check every size the reviewers use:** 1200x675, 400x225 and a 375x812 phone, with the late-load queue finished
   (see stake-approval-checklist). A missing glacier letter or blank paper in a capture was the queue, not the art.
 - **Lettering in an image hides its text:** a picture's alt text never shows, so a missing image looks like missing

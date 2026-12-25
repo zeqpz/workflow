@@ -29,6 +29,8 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
   - Let a card stack its button under the price when they can't share a row.
   - Check at the first bet, at the TOP bet in a long-figure currency (CNY: `CN¥400,000.00`), and with a card armed (CONFIRM). Leave a visible gap above the bar.
 - [ ] Popout S, the intro/feature cards: cards sized by an aspect ratio came out ~74 px wide. The words were cut off mid-line, and the icon and a two-line title were cut off at the top. In a landscape window <= 320 px tall, drop the aspect ratio: the cards share the row and fill the height between the title and "Click to play". Use a small icon (~30% of the card's height), a 10.5 px title and short words at >= 10 px (Shark Drift: 115x130 px cards). Every card keeps its picture, title and words at every size; never hide the words to make room.
+- [ ] Every screen's words by machine, at six sizes, in the longest languages (German, Russian) and in social wording: cut off, ending in dots, over the printed edge, on another control, under 6.4 px. By eye alone we passed a
+      cut "Total Bet Cost" in four languages and 5 px words at 400x225. Example: zeqpz/broadway `tools/broadway/v4/hud/textfit.py`.
 - [ ] Popout S, the rules/Game Info panel: its close button must not sit over the text. It floated over the paytable in Shark Drift v2's launcher at 400x225 (seen 2026-12-03, not yet flagged by a reviewer).
 
 ## Round / RGS (see the stake-rgs-integration skill)
@@ -52,6 +54,11 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 - [ ] No "$" or money words on stake.us/social; GC/SC bet controls tested separately.
 - [ ] Fixed-precision win formatting (no float tails), 0.01 bets OK.
 - [ ] Info screen RTP/max win generated from the math config (FE drifted after math updates).
+- [ ] The bar's WIN only ever goes up during a round. `updateTumbleWin` carries the SPIN's win so far, not the round's: shown as it comes, the figure fell back at every tumble of a bonus (196.70 to 10.80) on a published
+      build. Add it to what the round had when the spin began, and let the replay test fail if the figure ever falls.
+- [ ] Every number on posters, cards and signs holds for EVERY way into the feature. "17 free spins" on a buy card was wrong for about a third of our practice buys, which gave 10 or 12: write "10, 12 or 17".
+- [ ] A word and its picture agree (a card said Gold Record over a bronze disc), and a feature has one spelling everywhere (Xtreme / Extreme).
+- [ ] Open a big win in the first seconds after loading and right after a window resize: a rehearsal still running can take its canvas, and the win comes up empty.
 - [ ] Rules text matches the books exactly ("guaranteed" claims, mystery odds); max-win rounds play out fully and are replay-tested by book id.
 - [ ] A forked game's phone tier actually switches on: `html.mob` on an iPhone UA. High Peaks v14 read `window.MOBILE` but nothing set it, and it crashed on Engine's iPhone 12 (2026-11-30). Budget: see `slot-ios-webkit-memory`.
 - [ ] The phone tier played by a real touch (`Input.dispatchTouchEvent`, not `.click()`): after a win screen the bar still takes a finger, every win clip the game asks for plays, and a bonus's counter doesn't fire hundreds of picture requests (High Peaks, 2026-12-01: all three nearly shipped).
@@ -84,6 +91,7 @@ Compiled from reviewer feedback in the engine.io Discord (2025-2026) and https:/
 
 ## Art & animation quality (most common rejections)
 Dashboard rejection text quotes reviewers: players would place "1-2 bets before losing interest", "generic AI assets (standard fonts, gradients, emoji icons, border effects)", missing bonus features. "Poor animations" in practice means: every symbol needs its OWN land + win animation, the mascot must animate smoothly (low-fps idles get "Character animation is low framerate"), the background must not be fully static ("too static"), and bonuses must not all play the same. Resubmit needs a 3-day wait and is scored from scratch; a re-rate can be requested immediately.
+- [ ] "Lacks detail / pixelated / script made", objects overlapping, signs cut by the frame: see `slot-painted-detail` (cause first, then the layering rules).
 - [ ] Coherent art style; symbol hierarchy readable at a glance; enough gameplay depth (reviewers penalise thin features).
 - [ ] Lobby tile (3:4) and cover (16:9): "a single main character in the Key Focus Area on a bright background with no dark edges" - a tile with two characters was rejected 2026-11-16. See `stake-engine-publish` for the Media Editor.
 - [ ] Bet bar: clear, standard and usable - heavily custom-themed bet bars have been penalised; fps lag is penalised.
